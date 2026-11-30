@@ -37,6 +37,10 @@
       "description": "Cancellations per member-month over the whole period. Use it to compare groups such as plans, gyms or genders. Do not group it by month or year: use churn_rate_over_time for churn over time."
     },
     {
+      "name": "new_members",
+      "description": "Members who joined in a period, counted on their join date. Use it for join trends and seasonality, such as which months bring the most new members."
+    },
+    {
       "name": "revenue",
       "description": "Money collected from paid charges."
     },
@@ -83,6 +87,14 @@
       "description": "The plan held on this day."
     },
     {
+      "name": "location__location_name",
+      "description": "Gym name, for example Jacksonville - Southside or Ocala."
+    },
+    {
+      "name": "location__city",
+      "description": "City the gym is in."
+    },
+    {
       "name": "membership__plan_name",
       "description": "The plan held during this period: Basic, Standard or Premium."
     },
@@ -93,14 +105,6 @@
     {
       "name": "membership__cancel_reason",
       "description": "The member's stated reason, for cancelled periods only."
-    },
-    {
-      "name": "location__location_name",
-      "description": "Gym name, for example Jacksonville - Southside or Ocala."
-    },
-    {
-      "name": "location__city",
-      "description": "City the gym is in."
     },
     {
       "name": "member__current_status",

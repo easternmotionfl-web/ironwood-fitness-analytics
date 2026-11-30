@@ -17,3 +17,23 @@ Notes:
 - The model sometimes adds an order the question didn't ask for (question 6).
 - Visits: it rounded 7.48 to 7.5 and 3.74 to 3.7, despite "copy each number exactly". It's harmless here, but it's a rule break. Your Week 5 scoring needs to decide whether that counts as wrong.
 - "We have 3,917 active members" leaves out "as of Dec 31, 2025." A real user could take that as today's number. One way to fix it later: show the date in the answer whenever start_time is set.
+
+## Day 5: full pipeline tests (Nov 27)
+
+Five questions run end to end: choose, check, run, answer, log. Final result: 5 of 5 correct.
+
+| Failure | Cause | Fix |
+|---|---|---|
+| Revenue years swapped in the answer | mf returned rows unsorted, with long timestamps | Sort time results in code; shorten dates |
+| "Premium visits about the same as Standard" (7.48 vs 4.70) | The prompt asked the model to judge "close together" | Rule removed; give each group's number instead |
+| Crash: duplicate metrics | Model repeated `cancellations` 3 times | Remove duplicates in `choose()` |
+| "$3,917" for a head count | Model applied the money rule to the wrong column | Format numbers in Python, not in the model |
+| Invented "21.3%" for top cancel reason | Model did its own maths (2,126 / 10,000) | "Calculate nothing new" rule; numbers pre-formatted |
+| Answers were fragments ("Basic") | qwen2.5-coder is a coding model, weak at prose | Two worked examples in the answer prompt |
+
+**Design lesson:** every fix took a decision away from the model. It now only picks from a list and writes a sentence.
+
+### Open quirks (for the Week 5 eval)
+- Rounded 7.48 to 7.5 despite "copy each number exactly".
+- "We have 3,917 active members" leaves out "as of Dec 31, 2025".
+- Clumsy grammar: "Not using it has the most common cancellation reason".

@@ -32,8 +32,23 @@ The LLM never queries tables directly. It can only choose from the defined metri
 | Tests | 53 dbt tests: keys, relationships, allowed values, and three custom tests (two reconciliation checks and a row-count check on the daily member table) | Done |
 | Metric definitions (`docs/metrics.md`) | 11 metrics with formulas, dimensions and checks | Done |
 | Semantic layer | 12 metrics across 4 semantic models in MetricFlow: churn (including churn over time), revenue and failed payments, visits per member-month, and active members, each checked against numbers verified with SQL. Still to add: new members, joins per open month, first-90-day churn and revenue per member-month. | Core done |
-| LLM question-and-answer layer | Question in, metric chosen, answer and SQL out. Local model (Ollama, qwen2.5-coder 7B) | In progress |
+| LLM question-and-answer layer | Question in, metric chosen, answer and SQL out. Local model (Ollama, qwen2.5-coder 7B) | Working (5 test questions) |
 | Eval set | 40 questions with SQL-verified answers and a scoring rubric | Planned |
+
+## Example
+
+```
+$ python llm/ask.py "Which plan has the highest churn?"
+
+Result:
+  Basic | 7.9%
+  Standard | 6.5%
+  Premium | 3.7%
+
+Answer: Basic has the highest churn at 7.9%, compared with 6.5% for Standard and 3.7% for Premium.
+```
+
+The model chooses `monthly_churn_rate` by `membership__plan_name` from the metric catalog. MetricFlow writes and runs the SQL, and the answer only uses numbers from the result. Every fix during testing took a decision away from the model: sorting, number formatting and duplicate checks happen in Python.
 
 ## The planted patterns
 
@@ -105,4 +120,4 @@ docs/           Data model, rules and metric definitions
 
 ## Tools
 
-Python, NumPy, pandas, DuckDB, dbt Core, Git, MetricFlow.
+Python, NumPy, pandas, DuckDB, dbt Core, Git, MetricFlow, Ollama (qwen2.5-coder:7b).

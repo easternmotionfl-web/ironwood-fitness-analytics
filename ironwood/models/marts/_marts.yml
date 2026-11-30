@@ -34,6 +34,7 @@ models:
     description: "One row per member who ever joined, with their current plan and status taken from their latest membership row."
     semantic_model:
       enabled: true
+    agg_time_dimension: join_date
     columns:
       - name: member_id
         description: "Unique ID for each member."
@@ -73,6 +74,17 @@ models:
           type: categorical
       - name: tenure_days
         description: "Days from joining to the churn date, or to the as-of date if still active."
+      - name: join_date
+        description: "The day the member first joined."
+        granularity: day
+        dimension:
+          type: time
+    metrics:
+      - name: new_members
+        description: "Members who joined in a period, counted on their join date. Use it for join trends and seasonality, such as which months bring the most new members."
+        type: simple
+        agg: count
+        expr: member_id
 
   - name: fct_memberships
     description: "One row per plan period. A plan change ends one row and starts another. The base for active members, churn and tenure."
@@ -246,7 +258,7 @@ models:
         type: simple
         agg: count
         expr: 1
-        filter: "{{ Dimension('payment__status') }} = 'failed'"      
+        filter: "{{ Dimension('payment__status') }} = 'failed'"
 
   - name: fct_member_days
     description: "One row per member per day they were a member. The base for active members on a date, and for member-months split correctly by month."
@@ -303,7 +315,7 @@ metrics:
     description: "Share of charge attempts that failed."
     type: ratio
     numerator: failed_charges
-    denominator: charge_attempts 
+    denominator: charge_attempts
   - name: visits_per_member_month
     description: "Visits per member-month. The fair way to compare how often members visit across plans or gyms."
     type: ratio
@@ -313,4 +325,4 @@ metrics:
     description: "Cancellations per member-month, with each member-day counted in the period it happened. Use this for churn by month or year."
     type: ratio
     numerator: cancellations
-    denominator: member_months_by_day  
+    denominator: member_months_by_day

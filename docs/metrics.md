@@ -54,6 +54,7 @@ These are the business metrics the semantic layer will define and the LLM will a
 - **Formula:** as in check 7 in `checks/02_patterns.sql`, using `is_cancelled_first_90_days` from `fct_memberships`.
 - **Check:** 10.8% a month, against 4.9% after 90 days.
 - **Example question:** Are new members more likely to cancel?
+- **first_90_day_churn_rate: 10.8% overall; Basic 12.4%, Standard 10.8%, Premium 5.9%. Add one line on the overlap rule.
 
 ## Revenue
 
@@ -71,6 +72,7 @@ These are the business metrics the semantic layer will define and the LLM will a
 - **Dimensions:** location, plan.
 - **Example question:** Which gym earns the most per member?
 - **Watch out:** combines two fact tables, so both must be filtered to the same period and group.
+- **revenue_per_member_month: Basic $25.23, Standard $40.08, Premium $69.45, overall $40.17. Add the 30-day note.
 
 ### Failed payment rate
 - **Definition:** share of charge attempts that failed.

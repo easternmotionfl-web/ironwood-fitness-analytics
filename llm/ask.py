@@ -140,6 +140,8 @@ def validate(choice: dict, catalog: dict) -> list:
     time_groups = [g for g in choice["group_by"] if g.startswith("metric_time")]
     if "monthly_churn_rate" in choice["metrics"] and time_groups:
         problems.append("monthly_churn_rate can't be grouped by time: use churn_rate_over_time.")
+    if "revenue_per_member_month" in choice["metrics"] and time_groups:
+        problems.append("revenue_per_member_month can't be grouped by time: use revenue for trends.")
 
     return problems
 
@@ -154,6 +156,8 @@ def build_command(choice: dict) -> list:
         command += ["--order", choice["order"]]
     elif time_groups:
         command += ["--order", time_groups[0]]  # time results always in date order
+    elif choice["group_by"]:
+        command += ["--order", "-" + choice["metrics"][0]]  # groups: largest first
     if choice["start_time"]:
         command += ["--start-time", choice["start_time"]]
     if choice["end_time"]:
@@ -190,10 +194,12 @@ def format_value(key: str, value):
         return value                      # text or a date: leave it
     if key == "revenue":
         return f"${value:,.0f}"           # 1366745 -> $1,366,745
+    if key == "revenue_per_member_month":
+        return f"${value:,.2f}"           # 25.2312 -> $25.23
     if "_rate" in key:
         return f"{value:.1%}"             # 0.0791 -> 7.9%
     if isinstance(value, float):
-        return f"{value:,.2f}"            # 3.7389 -> 3.74
+        return f"{value:,.1f}"            # 7.4775 -> 7.5
     return f"{value:,}"                   # 3917 -> 3,917
 
 

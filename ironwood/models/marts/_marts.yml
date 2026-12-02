@@ -326,3 +326,8 @@ metrics:
     type: ratio
     numerator: cancellations
     denominator: member_months_by_day
+  - name: revenue_per_member_month
+    description: "Revenue collected per member-month (30 member-days). Use it to compare how much each plan, gym or group of members earns per member. Do not group it by month or year: use revenue for trends over time."
+    type: ratio
+    numerator: revenue
+    denominator: member_months

@@ -69,7 +69,7 @@ models:
         dimension:
           type: categorical
       - name: current_plan
-        description: "The plan on the member's latest membership row."
+        description: "The member's plan today, from their latest membership row. Use only for questions about members' current plans. For visits, churn or revenue by plan, use membership__plan_name, the plan held at the time."
         dimension:
           type: categorical
       - name: tenure_days
@@ -142,6 +142,8 @@ models:
         description: "Days this plan period covered. Monthly churn rate = cancellations / (member_days / 30)."
       - name: is_cancelled_first_90_days
         description: "True if the member cancelled within 90 days of first joining."
+      - name: first_90_member_days
+        description: "Days of this plan period that fall in the member's first 90 days after joining. 0 if the period started later."
     metrics:
       - name: cancellations
         description: "Plan periods that ended with status cancelled. A plan change is not a cancellation."
@@ -155,6 +157,16 @@ models:
         type: simple
         agg: sum
         expr: "member_days / 30.0"
+      - name: first_90_cancellations
+        description: "Cancellations within 90 days of a member first joining."
+        type: simple
+        agg: sum
+        expr: "case when is_cancelled_first_90_days then 1 else 0 end"
+      - name: first_90_member_months
+        description: "Member-months spent in members' first 90 days. The denominator for first-90-day churn."
+        type: simple
+        agg: sum
+        expr: "first_90_member_days / 30.0"
 
   - name: fct_check_ins
     description: "One row per gym visit, with the plan the member held on the visit date."
@@ -331,3 +343,8 @@ metrics:
     type: ratio
     numerator: revenue
     denominator: member_months
+  - name: first_90_day_churn_rate
+    description: "Monthly churn rate during a member's first 90 days after joining. Use it to see whether new members are more likely to cancel; compare with monthly_churn_rate for all members. Do not group it by month or year."
+    type: ratio
+    numerator: first_90_cancellations
+    denominator: first_90_member_months

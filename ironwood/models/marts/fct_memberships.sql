@@ -27,6 +27,10 @@ select
     m.status = 'cancelled' as is_cancelled,
     m.status = 'cancelled'
         and date_diff('day', mb.join_date, m.end_date) < 90 as is_cancelled_first_90_days,
+    greatest(0,
+        date_diff('day', m.start_date,
+                  least(coalesce(m.end_date, date '{{ var("as_of_date") }}'), mb.join_date + 89)) + 1
+    ) as first_90_member_days,
     c.reason as cancel_reason
 from memberships m
 join plans p on p.plan_id = m.plan_id

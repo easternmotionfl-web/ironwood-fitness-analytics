@@ -28,6 +28,14 @@ RESULT_FILE = LOG_DIR / "last_result.csv"
 LOG_FILE = LOG_DIR / "answers.jsonl"
 MF = Path(sys.executable).parent / "mf"  # the mf command inside .venv
 
+# Rates whose denominator is dated by start date: a split by month or year would be wrong.
+# Each one maps to the hint shown when the model tries it.
+NO_TIME_GROUPING = {
+    "monthly_churn_rate": "use churn_rate_over_time",
+    "revenue_per_member_month": "use revenue for trends",
+    "first_90_day_churn_rate": "it only makes sense over the whole period",
+}
+
 SYSTEM_PROMPT = """You turn questions about a gym franchise into a metric query.
 
 Rules:
@@ -49,11 +57,12 @@ Question: How many active members were there at the end of 2024?
 Answer: {{"metrics": ["active_members"], "group_by": ["metric_time__day"], "order": "", "start_time": "2024-12-31", "end_time": "2024-12-31"}}
 """
 
-ANSWER_PROMPT = """Answer the question in one or two sentences, using ONLY the numbers in the result below.
-- Rates are fractions: show them as percentages with one decimal place (0.0791 is 7.9%).
-- Show money with a dollar sign and commas.
-- Do not add any fact, cause or number that is not in the result.
+ANSWER_PROMPT = """Answer the question in one or two sentences, using ONLY the result below.
+- Copy each number exactly as it is written in the result. Do not change its format.
+- Do not calculate anything new: no percentages, totals, differences or averages.
+- Say which year, plan, gym or reason each number belongs to.
 - If the question compares groups, give the number for each group it mentions.
+- Do not add any fact or cause that is not in the result.
 
 Examples (made-up numbers, showing the style only):
 
@@ -110,7 +119,11 @@ def choose(question: str, catalog: dict) -> dict:
     # Small models sometimes repeat a name: keep each one once, in order
     choice["metrics"] = list(dict.fromkeys(choice["metrics"]))
     choice["group_by"] = list(dict.fromkeys(choice["group_by"]))
+
+    # One metric per question: small models tend to add an unrequested second one
+    choice["metrics"] = choice["metrics"][:1]
     return choice
+
 
 def validate(choice: dict, catalog: dict) -> list:
     """Return a list of problems with the choice. An empty list means it's valid."""
@@ -138,10 +151,9 @@ def validate(choice: dict, catalog: dict) -> list:
     if "active_members" in choice["metrics"] and not choice["start_time"]:
         problems.append("active_members needs a single date: set start_time and end_time.")
     time_groups = [g for g in choice["group_by"] if g.startswith("metric_time")]
-    if "monthly_churn_rate" in choice["metrics"] and time_groups:
-        problems.append("monthly_churn_rate can't be grouped by time: use churn_rate_over_time.")
-    if "revenue_per_member_month" in choice["metrics"] and time_groups:
-        problems.append("revenue_per_member_month can't be grouped by time: use revenue for trends.")
+    for name in choice["metrics"]:
+        if name in NO_TIME_GROUPING and time_groups:
+            problems.append(f"{name} can't be grouped by time: {NO_TIME_GROUPING[name]}.")
 
     return problems
 

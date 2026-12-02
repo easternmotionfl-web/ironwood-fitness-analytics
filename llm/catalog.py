@@ -19,15 +19,21 @@ TIME_DIMENSIONS = [
     {"name": "metric_time__year", "description": "The metric's date, by year."},
 ]
 
+# Building blocks for the rate metrics. MetricFlow still uses them inside the ratios,
+# but no question should ask for them directly, so the LLM never sees them.
+HELPER_METRICS = {"member_months", "member_months_by_day"}
+HELPER_METRICS = {"member_months", "member_months_by_day", "first_90_member_months"}
+
 
 def build_catalog() -> dict:
     """Read the semantic manifest and return the metrics and dimensions with descriptions."""
     manifest = json.loads(MANIFEST.read_text())
 
-    # 1. Every metric, with its description
+    # 1. Every metric the LLM may choose, with its description (helper metrics left out)
     metrics = [
         {"name": m["name"], "description": m.get("description") or ""}
         for m in manifest["metrics"]
+        if m["name"] not in HELPER_METRICS
     ]
 
     # 2. Every categorical dimension, named the way mf query expects: entity__dimension

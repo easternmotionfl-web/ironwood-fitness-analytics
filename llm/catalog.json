@@ -25,12 +25,12 @@
       "description": "Share of charge attempts that failed."
     },
     {
-      "name": "member_months",
-      "description": "Member-days divided by 30. The denominator for monthly rates."
+      "name": "first_90_cancellations",
+      "description": "Cancellations within 90 days of a member first joining."
     },
     {
-      "name": "member_months_by_day",
-      "description": "Member-days divided by 30, counted on the day they happened. Use this for monthly or yearly rates."
+      "name": "first_90_day_churn_rate",
+      "description": "Monthly churn rate during a member's first 90 days after joining. Use it to see whether new members are more likely to cancel; compare with monthly_churn_rate for all members. Do not group it by month or year."
     },
     {
       "name": "monthly_churn_rate",
@@ -124,7 +124,7 @@
     },
     {
       "name": "member__current_plan",
-      "description": "The plan on the member's latest membership row."
+      "description": "The member's plan today, from their latest membership row. Use only for questions about members' current plans. For visits, churn or revenue by plan, use membership__plan_name, the plan held at the time."
     }
   ]
 }

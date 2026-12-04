@@ -35,7 +35,6 @@ Five questions run end to end: choose, check, run, answer, log. Final result: 5 
 
 ### Open quirks (for the Week 5 eval)
 - "We have 3,917 active members" leaves out "as of Dec 31, 2025".
-- Invented an 'average of 30.3 at other gyms' (true average 30.4; 30.3 is Gainesville's value). Second invented calculation. A number-only answer check would miss it, because 30.3 is in the result.
 
 ## Week 5, Day 2: new metrics and regressions (Dec 2)
 
@@ -49,6 +48,14 @@ Added `revenue_per_member_month` and `first_90_day_churn_rate`, then reran the e
 | Visits by plan switched to `member__current_plan` after the catalog changed (7.1 / 3.8 instead of 7.5 / 3.7). A quiet wrong answer | `current_plan` description now says when not to use it |
 | "Are new members more likely to cancel?" asserted a comparison with only one number (10.8%) | Not fixed: one-metric limit. Decide in the eval week |
 | "How much does each gym make per member?" answered as a top-two ranking | Partial: the scoring rubric decides |
+
+## Week 5, Day 3: joins per open month (Dec 3)
+
+Added `joins_per_open_month`, then reran the regression questions. Churn, visits and cancel reason all still pass, and the cancel-reason grammar fixed itself.
+
+| Finding | Fix |
+|---|---|
+| "Which gym attracts the fewest new members?" invented "an average of 30.3 at other gyms". The true average is 30.4; 30.3 is Gainesville's value. Second invented calculation, after the 21.3% on Nov 27 | Not fixed. The answer check must catch it: a number-only check would miss it, because 30.3 is in the result, so also flag words like "average", "total" and "overall" |
 
 ## Lessons learned
 - Every catalog change is a prompt change. Adding or hiding metrics changed the routes of questions that passed before, so rerun the eval set after every metric change.

@@ -26,10 +26,11 @@ These are the business metrics the semantic layer will define and the LLM will a
 
 ### Joins per open month (by location)
 - **Definition:** new members at a gym divided by the months it was open in the data window.
-- **Formula:** new members / `months_open_in_window` from `dim_locations`.
+- **Formula:** `new_members` / `months_open` (the sum of `months_open_in_window` from `dim_locations`), as the ratio metric `joins_per_open_month`.
 - **Dimensions:** location.
+- **Check:** Ocala 16.1, against 29.1 to 32.9 for the other gyms.
 - **Example question:** Which gym attracts the fewest new members?
-- **Watch out:** use this, not total joins, to compare gyms. Ocala and Daytona Beach opened during the window.
+- **Watch out:** Daytona Beach looks weak on raw joins (885) but is normal per open month (29.5).
 
 ## Churn
 

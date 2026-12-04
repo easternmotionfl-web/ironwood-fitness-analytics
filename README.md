@@ -31,8 +31,8 @@ The LLM never queries tables directly. It can only choose from the defined metri
 | Time spine (`ironwood/models/utilities/`) | One row per day, used by MetricFlow | Done |
 | Tests | 53 dbt tests: keys, relationships, allowed values, and three custom tests (two reconciliation checks and a row-count check on the daily member table) | Done |
 | Metric definitions (`docs/metrics.md`) | 11 metrics with formulas, dimensions and checks | Done |
-| Semantic layer | 17 metrics across 6 semantic models in MetricFlow: churn (overall, over time and in the first 90 days), new members, revenue and revenue per member-month, failed payments, visits per member-month and active members, each checked against numbers verified with SQL. Still to add: joins per open month. | Core done |
-| LLM question-and-answer layer | Question in, metric chosen, answer and SQL out. Local model (Ollama, qwen2.5-coder 7B) | Working (5 test questions) |
+| Semantic layer | 19 metrics across 6 semantic models in MetricFlow, including the building blocks inside the rates: churn (overall, over time and in the first 90 days), new members and joins per open month, revenue and revenue per member-month, failed payments, visits per member-month and active members, each checked against numbers verified with SQL | Done |
+| LLM question-and-answer layer | Question in, metric chosen, answer and SQL out. Local model (Ollama, qwen2.5-coder 7B) | Working (tested by hand; eval set next) |
 | Eval set | 40 questions with SQL-verified answers and a scoring rubric | Planned |
 
 ## Example

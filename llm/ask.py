@@ -40,6 +40,7 @@ NO_TIME_GROUPING = {
 SYSTEM_PROMPT = """You turn questions about a gym franchise into a metric query.
 
 Rules:
+- First decide if the catalog can answer the question. If it needs data that is not in the catalog (for example marketing, staff, equipment, member satisfaction, or anything after 2025-12-31), set answerable to false, say in reason which data is missing, and leave metrics and group_by empty. Otherwise set answerable to true and reason to "".
 - Choose metrics and dimensions ONLY from the catalog below. Never invent names.
 - Put anything the question splits by (plan, gym, gender, year, month) in group_by.
 - For "highest", "most" or "top", set order to the metric name with a minus sign in front, for example "-monthly_churn_rate". For "lowest" or "least", use the metric name without the minus. Otherwise leave order empty.
@@ -52,10 +53,13 @@ Catalog:
 
 Examples:
 Question: Which plan has the highest churn?
-Answer: {{"metrics": ["monthly_churn_rate"], "group_by": ["membership__plan_name"], "order": "-monthly_churn_rate", "start_time": "", "end_time": ""}}
+Answer: {{"answerable": true, "reason": "", "metrics": ["monthly_churn_rate"], "group_by": ["membership__plan_name"], "order": "-monthly_churn_rate", "start_time": "", "end_time": ""}}
+
+Question: How many personal training sessions did we sell last month?
+Answer: {{"answerable": false, "reason": "There is no data on personal training sessions.", "metrics": [], "group_by": [], "order": "", "start_time": "", "end_time": ""}}
 
 Question: How many active members were there at the end of 2024?
-Answer: {{"metrics": ["active_members"], "group_by": ["metric_time__day"], "order": "", "start_time": "2024-12-31", "end_time": "2024-12-31"}}
+Answer: {{"answerable": true, "reason": "", "metrics": ["active_members"], "group_by": ["metric_time__day"], "order": "", "start_time": "2024-12-31", "end_time": "2024-12-31"}}
 """
 
 ANSWER_PROMPT = """Answer the question in one or two sentences, using ONLY the result below.
@@ -94,13 +98,15 @@ def make_schema(catalog: dict) -> dict:
     return {
         "type": "object",
         "properties": {
+            "answerable": {"type": "boolean"},
+            "reason": {"type": "string"},
             "metrics": {"type": "array", "items": {"type": "string", "enum": metric_names}},
             "group_by": {"type": "array", "items": {"type": "string", "enum": dimension_names}},
             "order": {"type": "string"},
             "start_time": {"type": "string"},
             "end_time": {"type": "string"},
         },
-        "required": ["metrics", "group_by", "order", "start_time", "end_time"],
+        "required": ["answerable", "reason", "metrics", "group_by", "order", "start_time", "end_time"],
     }
 
 
@@ -271,14 +277,21 @@ def main() -> None:
     choice = choose(question, catalog)
     print(json.dumps(choice, indent=2))
 
-    problems = validate(choice, catalog)
     record = {
         "time": datetime.now().isoformat(timespec="seconds"),
         "model": MODEL,
         "question": question,
         "choice": choice,
-        "problems": problems,
     }
+
+    # Honest no: the model says the data can't answer this, so stop before running anything
+    if not choice["answerable"]:
+        print("\nCan't answer this from the data:", choice["reason"])
+        log_answer(record)
+        return
+
+    problems = validate(choice, catalog)
+    record["problems"] = problems
     if problems:
         print("Problems:")
         for problem in problems:

@@ -53,6 +53,12 @@ Added `revenue_per_member_month` and `first_90_day_churn_rate`, then reran the e
 
 Added `joins_per_open_month`, then reran the regression questions. Churn, visits and cancel reason all still pass, and the cancel-reason grammar fixed itself.
 
+## Week 5, Day 4: (Dec 4)
+- Refusals: 3 of 3 correct (marketing, satisfaction, 2027 forecast). 0 of 5 over-refusals.
+- Wording: "not available in the catalog" is system language. Candidate tweak: "We don't have … data."
+- The "as of" quirk resolved itself after the date rule and example were added.
+- The invented average (30.3) reproduces exactly, so it's a stable failure.
+
 | Finding | Fix |
 |---|---|
 | "Which gym attracts the fewest new members?" invented "an average of 30.3 at other gyms". The true average is 30.4; 30.3 is Gainesville's value. Second invented calculation, after the 21.3% on Nov 27 | Not fixed. The answer check must catch it: a number-only check would miss it, because 30.3 is in the result, so also flag words like "average", "total" and "overall" |
@@ -60,3 +66,8 @@ Added `joins_per_open_month`, then reran the regression questions. Churn, visits
 ## Lessons learned
 - Every catalog change is a prompt change. Adding or hiding metrics changed the routes of questions that passed before, so rerun the eval set after every metric change.
 - Some wrong answers are quiet: the sentence reads well and the numbers look plausible. Only SQL-checked expected answers catch them.
+
+## Rubric decisions
+
+- **Counts asked, rate given = fail.** If a question asks for a total or "how many" (q09 revenue by location, q14 cancellations by tier), a rate answers a different business question. Decided Dec 4.
+- **Filter questions pass if the asked-for item is named with its correct number.** The system can't filter yet, so a question about one gym (q30, Ocala) returns all ten. The answer passes only if it names Ocala and gives Ocala's correct value. Decided Dec 4.

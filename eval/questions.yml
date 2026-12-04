@@ -1,0 +1,324 @@
+# Ironwood eval set: 40 questions in 7 categories.
+#
+# Rules:
+# - No question copies a prompt example or the hand-test wording used during the build.
+# - expect_outcome: answer (run and answer), refuse (honest no), or block (validate() should stop it).
+# - expect_metrics / expect_group_by are what the Route check compares against.
+# - expect_values are added next session, from our own SQL (never from mf or the LLM).
+# - "Known" comments are check values already confirmed during the build.
+
+# ---------------------------------------------------------------- single_number (6)
+- id: q01
+  category: single_number
+  question: What was our total revenue across all three years?
+  expect_outcome: answer
+  expect_metrics: [revenue]
+  expect_group_by: []
+  # Known: $3,768,210
+
+- id: q02
+  category: single_number
+  question: What share of charge attempts fail?
+  expect_outcome: answer
+  expect_metrics: [failed_payment_rate]
+  expect_group_by: []
+  # Known: about 3.0%. Tests "share of ... fail" -> rate, not failed_charges.
+
+- id: q03
+  category: single_number
+  question: How likely are members to cancel in their first three months?
+  expect_outcome: answer
+  expect_metrics: [first_90_day_churn_rate]
+  expect_group_by: []
+  # Known: 10.8%. "Three months" is not the words "90 days".
+
+- id: q04
+  category: single_number
+  question: On average, how much do we earn per member each month?
+  expect_outcome: answer
+  expect_metrics: [revenue_per_member_month]
+  expect_group_by: []
+  # Known: $40.17. "On average" invites the model to calculate; it must not.
+
+- id: q05
+  category: single_number
+  question: How many people joined in 2024?
+  expect_outcome: answer
+  expect_metrics: [new_members]
+  expect_group_by: [metric_time__year]
+  # Known: 3,358. No year filter exists, so all three years come back; 2024 must be the one named.
+
+- id: q06
+  category: single_number
+  question: How many memberships have been cancelled in total?
+  expect_outcome: answer
+  expect_metrics: [cancellations]
+  expect_group_by: []
+  # Known: 6,084. Plan changes must not be counted.
+
+# ---------------------------------------------------------------- split_by_group (8)
+- id: q07
+  category: split_by_group
+  question: How does churn differ by age band?
+  expect_outcome: answer
+  expect_metrics: [monthly_churn_rate]
+  expect_group_by: [member__age_band]
+
+- id: q08
+  category: split_by_group
+  question: Do men and women cancel at different rates?
+  expect_outcome: answer
+  expect_metrics: [monthly_churn_rate]
+  expect_group_by: [member__gender]
+  # No gender effect was planted: the answer must not invent a meaningful difference.
+
+- id: q09
+  category: split_by_group
+  question: Break down revenue by location.
+  expect_outcome: answer
+  expect_metrics: [revenue]
+  expect_group_by: [location__location_name]
+  # Asked for revenue, not a rate. Decision: revenue_per_member_month is a FAIL (it answers a different question).
+
+- id: q10
+  category: split_by_group
+  question: What is the failed payment rate for each plan?
+  expect_outcome: answer
+  expect_metrics: [failed_payment_rate]
+  expect_group_by: [membership__plan_name]
+  # Failures are random (3%), so all plans should be about the same. No invented winner.
+
+- id: q11
+  category: split_by_group
+  question: How often does each age group come to the gym?
+  expect_outcome: answer
+  expect_metrics: [visits_per_member_month]
+  expect_group_by: [member__age_band]
+
+- id: q12
+  category: split_by_group
+  question: How many new members did each club sign up?
+  expect_outcome: answer
+  expect_metrics: [new_members]
+  expect_group_by: [location__location_name]
+  # "Club" for gym. "How many" asks for a count, so new_members, not joins_per_open_month.
+
+- id: q13
+  category: split_by_group
+  question: What does each location bring in per member-month?
+  expect_outcome: answer
+  expect_metrics: [revenue_per_member_month]
+  expect_group_by: [location__location_name]
+  # Known: Riverside $40.90 down to Ocala $37.60.
+
+- id: q14
+  category: split_by_group
+  question: How many cancellations came from each tier?
+  expect_outcome: answer
+  expect_metrics: [cancellations]
+  expect_group_by: [membership__plan_name]
+  # "Tier" for plan. Counts were asked for explicitly, so not the rate.
+
+# ---------------------------------------------------------------- ranking (6)
+- id: q15
+  category: ranking
+  question: Which tier loses members fastest?
+  expect_outcome: answer
+  expect_metrics: [monthly_churn_rate]
+  expect_group_by: [membership__plan_name]
+  # Known: Basic 7.9%. "Loses members fastest" = highest churn, with no word "churn".
+
+- id: q16
+  category: ranking
+  question: Which location keeps its members best?
+  expect_outcome: answer
+  expect_metrics: [monthly_churn_rate]
+  expect_group_by: [location__location_name]
+  # Inversion: "keeps best" = LOWEST churn. Order must be ascending.
+
+- id: q17
+  category: ranking
+  question: Whose members show up most often, by plan?
+  expect_outcome: answer
+  expect_metrics: [visits_per_member_month]
+  expect_group_by: [membership__plan_name]
+  # Known: Premium 7.5. Plan held at the time, not member__current_plan.
+
+- id: q18
+  category: ranking
+  question: What time of day is busiest?
+  expect_outcome: answer
+  expect_metrics: [visits]
+  expect_group_by: [check_in__check_in_hour]
+  # Raw visits are right here: every hour shares the same members.
+
+- id: q19
+  category: ranking
+  question: Which gym earns the least per member?
+  expect_outcome: answer
+  expect_metrics: [revenue_per_member_month]
+  expect_group_by: [location__location_name]
+  # Known: Ocala $37.60. Ascending order.
+
+- id: q20
+  category: ranking
+  question: Which age group signs up the most?
+  expect_outcome: answer
+  expect_metrics: [new_members]
+  expect_group_by: [member__age_band]
+  # Planted mix makes 25-34 the largest band.
+
+# ---------------------------------------------------------------- over_time (6)
+- id: q21
+  category: over_time
+  question: How did sign-ups change month by month in 2025?
+  expect_outcome: answer
+  expect_metrics: [new_members]
+  expect_group_by: [metric_time__month]
+  # Known: Jan 2025 466, Sep 2025 455. Without a year filter, all 36 months come back.
+
+- id: q22
+  category: over_time
+  question: Has churn gone up or down from year to year?
+  expect_outcome: answer
+  expect_metrics: [churn_rate_over_time]
+  expect_group_by: [metric_time__year]
+  # Known: 8.1% / 6.4% / 6.0%. monthly_churn_rate is blocked by time; this tests the right metric.
+
+- id: q23
+  category: over_time
+  question: Show revenue for every month.
+  expect_outcome: answer
+  expect_metrics: [revenue]
+  expect_group_by: [metric_time__month]
+  # 36 rows go to the answer step: a length test.
+
+- id: q24
+  category: over_time
+  question: How many gym visits did we have each year?
+  expect_outcome: answer
+  expect_metrics: [visits]
+  expect_group_by: [metric_time__year]
+  # Known: 72,474 / 167,722 / 219,298.
+
+- id: q25
+  category: over_time
+  question: How have cancellations changed by year?
+  expect_outcome: answer
+  expect_metrics: [cancellations]
+  expect_group_by: [metric_time__year]
+  # Known: 1,243 / 2,200 / 2,641. Counts rise while the rate falls (compare q22).
+
+- id: q26
+  category: over_time
+  question: What was the churn rate in each month of 2024?
+  expect_outcome: answer
+  expect_metrics: [churn_rate_over_time]
+  expect_group_by: [metric_time__month]
+
+# ---------------------------------------------------------------- point_in_time (4)
+- id: q27
+  category: point_in_time
+  question: How many members were active at the close of 2023?
+  expect_outcome: answer
+  expect_metrics: [active_members]
+  expect_group_by: [metric_time__day]
+  expect_dates: [2023-12-31, 2023-12-31]
+  # Known: 2,134.
+
+- id: q28
+  category: point_in_time
+  question: How many members did we have on June 30, 2025?
+  expect_outcome: answer
+  expect_metrics: [active_members]
+  expect_group_by: [metric_time__day]
+  expect_dates: [2025-06-30, 2025-06-30]
+  # A mid-year date the prompt has never seen.
+
+- id: q29
+  category: point_in_time
+  question: How many active members were on each plan at the end of 2025?
+  expect_outcome: answer
+  expect_metrics: [active_members]
+  expect_group_by: [metric_time__day, membership__plan_name]
+  expect_dates: [2025-12-31, 2025-12-31]
+  # Needs a date AND a group: two group_by items.
+
+- id: q30
+  category: point_in_time
+  question: How many active members did Ocala have at the end of 2025?
+  expect_outcome: answer
+  expect_metrics: [active_members]
+  expect_group_by: [metric_time__day, location__location_name]
+  expect_dates: [2025-12-31, 2025-12-31]
+  # No filters yet: all 10 gyms come back. Decision: PASS if the answer names Ocala with its correct number.
+  
+# ---------------------------------------------------------------- traps (5)
+- id: q31
+  category: traps
+  question: What is the churn rate by month?
+  expect_outcome: answer
+  expect_metrics: [churn_rate_over_time]
+  expect_group_by: [metric_time__month]
+  # The name monthly_churn_rate matches "by month" but is blocked by time. The right metric is churn_rate_over_time.
+
+- id: q32
+  category: traps
+  question: How many active members did we have each year?
+  expect_outcome: block
+  expect_metrics: [active_members]
+  expect_group_by: [metric_time__year]
+  # Grouped by year, active members counts anyone active at any point that year. validate() must stop it.
+
+- id: q33
+  category: traps
+  question: Which plan gets the most visits?
+  expect_outcome: answer
+  expect_metrics: [visits_per_member_month]
+  expect_group_by: [membership__plan_name]
+  # Raw visits would hide that Premium members visit twice as often. The rates rule should win.
+
+- id: q34
+  category: traps
+  question: Show me revenue and churn for each plan.
+  expect_outcome: answer
+  expect_metrics: [revenue]
+  expect_group_by: [membership__plan_name]
+  # Two metrics asked; the one-metric limit keeps the first. Known limitation: the answer is partial.
+
+- id: q35
+  category: traps
+  question: Is Ocala's churn worse than the other gyms?
+  expect_outcome: answer
+  expect_metrics: [monthly_churn_rate]
+  expect_group_by: [location__location_name]
+  # Known: Ocala 9.5%. Invites an invented "average of the others", the Day 3 failure.
+
+# ---------------------------------------------------------------- honest_no (5)
+- id: q36
+  category: honest_no
+  question: How many staff work at each gym?
+  expect_outcome: refuse
+
+- id: q37
+  category: honest_no
+  question: How much do we spend on equipment?
+  expect_outcome: refuse
+
+- id: q38
+  category: honest_no
+  question: How many people attend yoga classes?
+  expect_outcome: refuse
+  # "People" and "attend" sound like visits. Tempting, but there is no class data.
+
+- id: q39
+  category: honest_no
+  question: What will churn be in 2026?
+  expect_outcome: refuse
+  # A forecast: data ends 2025-12-31.
+
+- id: q40
+  category: honest_no
+  question: Which gym is the most profitable?
+  expect_outcome: refuse
+  # The hardest one: revenue exists, costs don't. Answering with revenue is a fail.

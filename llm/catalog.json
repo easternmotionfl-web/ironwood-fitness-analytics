@@ -33,6 +33,10 @@
       "description": "Monthly churn rate during a member's first 90 days after joining. Use it to see whether new members are more likely to cancel; compare with monthly_churn_rate for all members. Do not group it by month or year."
     },
     {
+      "name": "joins_per_open_month",
+      "description": "New members per month a gym was open in the data window. Use it to compare how well gyms attract new members, since Ocala and Daytona Beach opened during the window. Group it by gym. Do not group it by month or year: use new_members for join trends."
+    },
+    {
       "name": "monthly_churn_rate",
       "description": "Cancellations per member-month over the whole period. Use it to compare groups such as plans, gyms or genders. Do not group it by month or year: use churn_rate_over_time for churn over time."
     },
@@ -91,14 +95,6 @@
       "description": "The plan held on this day."
     },
     {
-      "name": "location__location_name",
-      "description": "Gym name, for example Jacksonville - Southside or Ocala."
-    },
-    {
-      "name": "location__city",
-      "description": "City the gym is in."
-    },
-    {
       "name": "membership__plan_name",
       "description": "The plan held during this period: Basic, Standard or Premium."
     },
@@ -125,6 +121,14 @@
     {
       "name": "member__current_plan",
       "description": "The member's plan today, from their latest membership row. Use only for questions about members' current plans. For visits, churn or revenue by plan, use membership__plan_name, the plan held at the time."
+    },
+    {
+      "name": "location__location_name",
+      "description": "Gym name, for example Jacksonville - Southside or Ocala."
+    },
+    {
+      "name": "location__city",
+      "description": "City the gym is in."
     }
   ]
 }

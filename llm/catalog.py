@@ -21,8 +21,7 @@ TIME_DIMENSIONS = [
 
 # Building blocks for the rate metrics. MetricFlow still uses them inside the ratios,
 # but no question should ask for them directly, so the LLM never sees them.
-HELPER_METRICS = {"member_months", "member_months_by_day"}
-HELPER_METRICS = {"member_months", "member_months_by_day", "first_90_member_months"}
+HELPER_METRICS = {"member_months", "member_months_by_day", "first_90_member_months", "months_open"}
 
 
 def build_catalog() -> dict:

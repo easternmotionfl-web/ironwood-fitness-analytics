@@ -5,6 +5,7 @@ models:
     description: "One row per gym, with how many months it was open in the data window."
     semantic_model:
       enabled: true
+    agg_time_dimension: opened_date
     columns:
       - name: location_id
         description: "Unique ID for each gym."
@@ -22,6 +23,17 @@ models:
           type: categorical
       - name: months_open_in_window
         description: "Months the gym was open between the window start and the as-of date. Use it to compare gyms fairly."
+      - name: opened_date
+        description: "The day the gym opened."
+        granularity: day
+        dimension:
+          type: time
+    metrics:
+      - name: months_open
+        description: "Months each gym was open in the data window. The denominator for joins per open month."
+        type: simple
+        agg: sum
+        expr: months_open_in_window
 
   - name: dim_plans
     description: "One row per plan tier (Basic, Standard, Premium) with its monthly price."
@@ -348,3 +360,8 @@ metrics:
     type: ratio
     numerator: first_90_cancellations
     denominator: first_90_member_months
+  - name: joins_per_open_month
+    description: "New members per month a gym was open in the data window. Use it to compare how well gyms attract new members, since Ocala and Daytona Beach opened during the window. Group it by gym. Do not group it by month or year: use new_members for join trends."
+    type: ratio
+    numerator: new_members
+    denominator: months_open

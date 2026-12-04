@@ -34,6 +34,7 @@ NO_TIME_GROUPING = {
     "monthly_churn_rate": "use churn_rate_over_time",
     "revenue_per_member_month": "use revenue for trends",
     "first_90_day_churn_rate": "it only makes sense over the whole period",
+    "joins_per_open_month": "use new_members for join trends",
 }
 
 SYSTEM_PROMPT = """You turn questions about a gym franchise into a metric query.

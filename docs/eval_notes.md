@@ -35,7 +35,7 @@ Five questions run end to end: choose, check, run, answer, log. Final result: 5 
 
 ### Open quirks (for the Week 5 eval)
 - "We have 3,917 active members" leaves out "as of Dec 31, 2025".
-- Clumsy grammar: "Not using it has the most common cancellation reason".
+- Invented an 'average of 30.3 at other gyms' (true average 30.4; 30.3 is Gainesville's value). Second invented calculation. A number-only answer check would miss it, because 30.3 is in the result.
 
 ## Week 5, Day 2: new metrics and regressions (Dec 2)
 

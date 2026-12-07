@@ -268,15 +268,17 @@ def log_answer(record: dict) -> None:
         f.write(json.dumps(record) + "\n")
 
 
-def main() -> None:
-    if len(sys.argv) != 2:
-        sys.exit('Usage: python llm/ask.py "your question"')
-    question = sys.argv[1]
+def finish(record: dict, outcome: str) -> dict:
+    """Mark how the question ended, log it, and hand the record back."""
+    record["outcome"] = outcome
+    log_answer(record)
+    return record
 
-    catalog = build_catalog()
+
+def answer_question(question: str, catalog: dict | None = None) -> dict:
+    """Run the whole pipeline for one question and return the record. Prints nothing."""
+    catalog = catalog or build_catalog()
     choice = choose(question, catalog)
-    print(json.dumps(choice, indent=2))
-
     record = {
         "time": datetime.now().isoformat(timespec="seconds"),
         "model": MODEL,
@@ -284,40 +286,46 @@ def main() -> None:
         "choice": choice,
     }
 
-    # Honest no: the model says the data can't answer this, so stop before running anything
     if not choice["answerable"]:
-        print("\nCan't answer this from the data:", choice["reason"])
-        log_answer(record)
-        return
+        return finish(record, "refuse")
 
-    problems = validate(choice, catalog)
-    record["problems"] = problems
-    if problems:
-        print("Problems:")
-        for problem in problems:
-            print(" -", problem)
-        log_answer(record)
-        return
+    record["problems"] = validate(choice, catalog)
+    if record["problems"]:
+        return finish(record, "block")
 
     try:
         rows, sql = run_query(choice)
     except RuntimeError as error:
-        print(error)
         record["error"] = str(error)
-        log_answer(record)
-        return
+        return finish(record, "error")
+
     shown = format_rows(rows)
     answer = write_answer(question, shown)
-
-    print("\nResult:")
-    for row in shown:
-        print("  " + " | ".join(str(value) for value in row.values()))
-    print("\nAnswer:", answer)
-    print("\nSQL used:\n" + sql)
-
     record.update({"rows": rows, "shown": shown, "answer": answer, "sql": sql})
-    log_answer(record)
+    return finish(record, "answer")
 
+
+def main() -> None:
+    if len(sys.argv) != 2:
+        sys.exit('Usage: python llm/ask.py "your question"')
+
+    record = answer_question(sys.argv[1])
+    print(json.dumps(record["choice"], indent=2))
+
+    if record["outcome"] == "refuse":
+        print("\nCan't answer this from the data:", record["choice"]["reason"])
+    elif record["outcome"] == "block":
+        print("Problems:")
+        for problem in record["problems"]:
+            print(" -", problem)
+    elif record["outcome"] == "error":
+        print(record["error"])
+    else:
+        print("\nResult:")
+        for row in record["shown"]:
+            print("  " + " | ".join(str(value) for value in row.values()))
+        print("\nAnswer:", record["answer"])
+        print("\nSQL used:\n" + record["sql"])
 
 if __name__ == "__main__":
     main()

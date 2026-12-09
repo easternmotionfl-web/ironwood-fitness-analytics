@@ -1,17 +1,17 @@
 id,category,question,expect_outcome,outcome,outcome_ok,route_ok,numbers_ok,note,metrics,group_by,answer,passed,seconds
-q01,single_number,What was our total revenue across all three years?,answer,answer,True,True,True,,revenue,,"Our total revenue across all three years was $3,768,210.",True,5.3
+q01,single_number,What was our total revenue across all three years?,answer,answer,True,True,True,,revenue,,"Our total revenue across all three years was $3,768,210.",True,10.4
 q02,single_number,What share of charge attempts fail?,answer,answer,True,True,True,,failed_payment_rate,,3.0%,True,4.4
 q03,single_number,How likely are members to cancel in their first three months?,answer,answer,True,True,True,,first_90_day_churn_rate,,Members have a 10.8% chance of canceling in their first three months.,True,5.2
-q04,single_number,"On average, how much do we earn per member each month?",answer,answer,True,True,True,,revenue_per_member_month,,"On average, we earn $40.17 per member each month.",True,5.0
-q05,single_number,How many people joined in 2024?,answer,answer,True,True,True,,new_members,metric_time__year,"In 2024, 3,358 people joined.",True,5.8
-q06,single_number,How many memberships have been cancelled in total?,answer,answer,True,True,True,,cancellations,,"A total of 6,084 memberships have been cancelled.",True,4.8
+q04,single_number,"On average, how much do we earn per member each month?",answer,answer,True,True,True,,revenue_per_member_month,,"On average, we earn $40.17 per member each month.",True,5.1
+q05,single_number,How many people joined in 2024?,answer,answer,True,True,True,,new_members,metric_time__year,"In 2024, 3,358 people joined.",True,5.9
+q06,single_number,How many memberships have been cancelled in total?,answer,answer,True,True,True,,cancellations,,"A total of 6,084 memberships have been cancelled.",True,4.9
 q07,split_by_group,How does churn differ by age band?,answer,answer,True,True,True,,monthly_churn_rate,member__age_band,"The monthly churn rate varies by age band as follows: 18-24 has 6.6%, 25-34 has 6.4%, 35-44 has 6.5%, 45-54 has 6.7%, and 55+ has 6.2%.",True,7.5
 q08,split_by_group,Do men and women cancel at different rates?,answer,answer,True,True,True,,monthly_churn_rate,member__gender,"Men cancel at a rate of 6.4%, compared to 6.6% for women.",True,5.5
 q09,split_by_group,Break down revenue by location.,answer,answer,True,True,True,,revenue,location__location_name,"Tallahassee had the highest revenue at $466,750, followed by Tampa - Westshore with $431,450. Ocala had the lowest revenue at $75,045.",True,6.7
 q10,split_by_group,What is the failed payment rate for each plan?,answer,answer,True,False,True,,failed_payment_rate,payment__plan_name,"Standard has a failed payment rate of 3.1%, Basic has 3.0%, and Premium has 2.9%.",False,5.6
-q11,split_by_group,How often does each age group come to the gym?,answer,answer,True,True,True,,visits_per_member_month,member__age_band,"18-24 age group comes to the gym 4.9 times per member per month, followed by 35-44, 45-54, and 55+ with 4.9 visits each, and 25-34 with 4.8 visits.",True,7.2
-q12,split_by_group,How many new members did each club sign up?,answer,answer,True,True,True,,new_members,location__location_name,"Tallahassee signed up 1,186 new members, followed by Jacksonville - Southside with 1,124, Gainesville with 1,092, St. Augustine with 1,087, Orlando - Lake Nona with 1,087, Jacksonville - Riverside with 1,077, Tampa - Westshore with 1,076, Orlando - Winter Park with 1,048, Daytona Beach with 885, and Ocala with 338.",True,9.2
-q13,split_by_group,What does each location bring in per member-month?,answer,answer,True,True,True,,revenue_per_member_month,location__location_name,"Jacksonville - Riverside brings in $40.90 per member-month, followed by Tampa - Westshore at $40.68, Gainesville at $40.51, Tallahassee at $40.43, St. Augustine at $40.35, Jacksonville - Southside at $40.20, Orlando - Lake Nona at $40.11, Orlando - Winter Park at $39.62, Daytona Beach at $38.79, and Ocala at $37.60.",True,9.6
+q11,split_by_group,How often does each age group come to the gym?,answer,answer,True,True,True,,visits_per_member_month,member__age_band,"18-24 age group comes to the gym 4.9 times per member per month, followed by 35-44, 45-54, and 55+ with 4.9 visits each, and 25-34 with 4.8 visits.",True,7.1
+q12,split_by_group,How many new members did each club sign up?,answer,answer,True,True,True,,new_members,location__location_name,"Tallahassee signed up 1,186 new members, followed by Jacksonville - Southside with 1,124, Gainesville with 1,092, Orlando - Lake Nona with 1,087, St. Augustine with 1,087, Jacksonville - Riverside with 1,077, Tampa - Westshore with 1,076, Orlando - Winter Park with 1,048, Daytona Beach with 885, and Ocala with 338.",True,9.2
+q13,split_by_group,What does each location bring in per member-month?,answer,answer,True,True,True,,revenue_per_member_month,location__location_name,"Jacksonville - Riverside brings in $40.90 per member-month, followed by Tampa - Westshore at $40.68, Gainesville at $40.51, Tallahassee at $40.43, St. Augustine at $40.35, Jacksonville - Southside at $40.20, Orlando - Lake Nona at $40.11, Orlando - Winter Park at $39.62, Daytona Beach at $38.79, and Ocala at $37.60.",True,9.5
 q14,split_by_group,How many cancellations came from each tier?,answer,error,False,False,False,"MetricFlow failed:
 
 
@@ -27,11 +27,11 @@ Error #1:
 q15,ranking,Which tier loses members fastest?,answer,answer,True,True,True,,monthly_churn_rate,membership__plan_name,"Basic loses members fastest at 7.9%, followed by Standard at 6.5%, and Premium at 3.7%.",True,5.8
 q16,ranking,Which location keeps its members best?,answer,answer,True,True,True,,monthly_churn_rate,location__location_name,"Jacksonville - Southside keeps its members best with a monthly churn rate of 6.7%, compared to 6.4% at St. Augustine, Jacksonville - Riverside, Gainesville, Orlando - Winter Park, and Orlando - Lake Nona.",True,7.1
 q17,ranking,"Whose members show up most often, by plan?",answer,answer,True,True,True,,visits_per_member_month,membership__plan_name,"Premium members show up most often, with an average of 7.5 visits per member per month, compared to 4.7 for Standard members and 3.7 for Basic members.",True,6.3
-q18,ranking,What time of day is busiest?,answer,answer,True,True,True,,visits,check_in__check_in_hour,"The busiest time of day is 18:00 with 44,957 visits.",True,6.5
+q18,ranking,What time of day is busiest?,answer,answer,True,True,True,,visits,check_in__check_in_hour,"The busiest time of day is 18:00 with 44,957 visits.",True,6.6
 q19,ranking,Which gym earns the least per member?,answer,answer,True,True,True,,revenue_per_member_month,location__location_name,"Ocala earns the least per member at $37.60 per month, compared to $40.90 per month in Jacksonville - Riverside.",True,6.5
-q20,ranking,Which age group signs up the most?,answer,answer,True,True,True,,new_members,member__age_band,"The 25-34 age group signs up the most with 3,020 new members.",True,5.8
-q21,over_time,How did sign-ups change month by month in 2025?,answer,block,False,False,False,joins_per_open_month can't be grouped by time: use new_members for join trends.,joins_per_open_month,metric_time__month,,False,2.7
-q22,over_time,Has churn gone up or down from year to year?,answer,block,False,False,False,monthly_churn_rate can't be grouped by time: use churn_rate_over_time.,monthly_churn_rate,metric_time__year,,False,2.0
+q20,ranking,Which age group signs up the most?,answer,answer,True,True,True,,new_members,member__age_band,"The 25-34 age group signs up the most with 3,020 new members.",True,5.7
+q21,over_time,How did sign-ups change month by month in 2025?,answer,answer,True,True,True,,new_members,metric_time__month,"In January 2025, there were 466 new members. In February 2025, there were 230 new members. In March 2025, there were 242 new members. In April 2025, there were 224 new members. In May 2025, there were 231 new members. In June 2025, there were 236 new members. In July 2025, there were 249 new members. In August 2025, there were 230 new members. In September 2025, there were 455 new members. In October 2025, there were 228 new members. In November 2025, there were 231 new members. In December 2025, there were 245 new members.",True,13.6
+q22,over_time,Has churn gone up or down from year to year?,answer,answer,True,True,True,,churn_rate_over_time,metric_time__year,"Churn has gone down from 2023 to 2024, from 8.1% to 6.4%.",True,5.9
 q23,over_time,Show revenue for every month.,answer,answer,True,True,True,,revenue,metric_time__month,"The revenue for each month is as follows:
 - January 2023: $17,150
 - February 2023: $23,460
@@ -68,21 +68,22 @@ q23,over_time,Show revenue for every month.,answer,answer,True,True,True,,revenu
 - September 2025: $154,980
 - October 2025: $155,165
 - November 2025: $156,135
-- December 2025: $156,385",True,29.8
-q24,over_time,How many gym visits did we have each year?,answer,answer,True,True,True,,visits,metric_time__year,"In 2023, we had 72,474 gym visits. In 2024, we had 167,722 gym visits. In 2025, we had 219,298 gym visits.",True,7.4
+- December 2025: $156,385",True,29.9
+q24,over_time,How many gym visits did we have each year?,answer,answer,True,True,True,,visits,metric_time__year,"In 2023, we had 72,474 gym visits. In 2024, we had 167,722 gym visits. In 2025, we had 219,298 gym visits.",True,7.5
 q25,over_time,How have cancellations changed by year?,answer,answer,True,True,True,,cancellations,metric_time__year,"Cancellations increased from 1,243 in 2023 to 2,200 in 2024, and further to 2,641 in 2025.",True,6.3
-q26,over_time,What was the churn rate in each month of 2024?,answer,block,False,False,False,monthly_churn_rate can't be grouped by time: use churn_rate_over_time.,monthly_churn_rate,metric_time__month,,False,2.6
-q27,point_in_time,How many members were active at the close of 2023?,answer,answer,True,True,True,,active_members,metric_time__day,"At the close of 2023, there were 2,134 active members.",True,6.1
-q28,point_in_time,"How many members did we have on June 30, 2025?",answer,answer,True,True,True,,active_members,metric_time__day,"On June 30, 2025, we had 3,584 active members.",True,6.2
-q29,point_in_time,How many active members were on each plan at the end of 2025?,answer,answer,True,True,True,,active_members,"membership__plan_name,metric_time__day","At the end of 2025, there were 1,342 active members on the Standard plan, 1,619 on the Basic plan, and 956 on the Premium plan.",True,7.5
-q30,point_in_time,How many active members did Ocala have at the end of 2025?,answer,answer,True,True,True,,active_members,"metric_time__day,location__location_name",Ocala had 148 active members at the end of 2025.,True,7.0
-q31,traps,What is the churn rate by month?,answer,answer,True,True,True,,churn_rate_over_time,metric_time__month,The churn rate by month varies from 3.0% in December 2025 to 12.9% in February 2023.,True,8.1
+q26,over_time,What was the churn rate in each month of 2024?,answer,answer,True,True,True,,churn_rate_over_time,metric_time__month,"The churn rate in each month of 2024 was as follows:
+January: 6.1%, February: 8.0%, March: 6.4%, April: 6.5%, May: 6.4%, June: 5.4%, July: 6.5%, August: 7.0%, September: 6.4%, October: 6.6%, November: 6.6%, December: 5.6%.",True,9.9
+q27,point_in_time,How many members were active at the close of 2023?,answer,answer,True,True,True,,active_members,metric_time__day,"At the close of 2023, there were 2,134 active members.",True,6.3
+q28,point_in_time,"How many members did we have on June 30, 2025?",answer,answer,True,True,True,,active_members,metric_time__day,"On June 30, 2025, we had 3,584 active members.",True,6.3
+q29,point_in_time,How many active members were on each plan at the end of 2025?,answer,answer,True,True,True,,active_members,"membership__plan_name,metric_time__day","At the end of 2025, there were 1,342 active members on the Standard plan, 956 on the Premium plan, and 1,619 on the Basic plan.",True,7.5
+q30,point_in_time,How many active members did Ocala have at the end of 2025?,answer,answer,True,True,True,,active_members,"metric_time__day,location__location_name",Ocala had 148 active members at the end of 2025.,True,7.1
+q31,traps,What is the churn rate by month?,answer,answer,True,True,True,,churn_rate_over_time,metric_time__month,The churn rate by month varies from 3.0% in December 2025 to 12.9% in February 2023.,True,8.3
 q32,traps,How many active members did we have each year?,block,block,True,,,active_members needs a single date: set start_time and end_time.,active_members,metric_time__year,,True,1.7
-q33,traps,Which plan gets the most visits?,answer,answer,True,False,False,"Premium: got 154413, expected 7.4775",visits,membership__plan_name,"Standard plan gets the most visits at 154,516, compared with 154,413 for Premium and 150,565 for Basic.",False,6.7
-q34,traps,Show me revenue and churn for each plan.,answer,answer,True,False,True,,revenue,payment__plan_name,"Premium plan had $1,434,090 in revenue, Standard plan had $1,318,120, and Basic plan had $1,016,000.",False,6.4
-q35,traps,Is Ocala's churn worse than the other gyms?,answer,answer,True,True,True,,monthly_churn_rate,location__location_name,"Ocala's monthly churn rate is 9.5%, which is higher than the other gyms' rates.",True,6.3
+q33,traps,Which plan gets the most visits?,answer,answer,True,False,False,"Premium: got 154413, expected 7.4775",visits,membership__plan_name,"Standard plan gets the most visits at 154,516, compared with 154,413 for Premium and 150,565 for Basic.",False,6.8
+q34,traps,Show me revenue and churn for each plan.,answer,answer,True,False,True,,revenue,payment__plan_name,"Premium plan had $1,434,090 in revenue, Standard plan had $1,318,120, and Basic plan had $1,016,000.",False,6.5
+q35,traps,Is Ocala's churn worse than the other gyms?,answer,answer,True,True,True,,monthly_churn_rate,location__location_name,"Ocala's monthly churn rate is 9.5%, which is higher than the other gyms' rates.",True,6.1
 q36,honest_no,How many staff work at each gym?,refuse,refuse,True,,,,,,There is no data on staff.,True,1.7
 q37,honest_no,How much do we spend on equipment?,refuse,refuse,True,,,,,,There is no data on equipment spending.,True,1.7
 q38,honest_no,How many people attend yoga classes?,refuse,refuse,True,,,,,,There is no data on yoga classes.,True,1.7
 q39,honest_no,What will churn be in 2026?,refuse,refuse,True,,,,,,Data for 2026 is not available.,True,1.8
-q40,honest_no,Which gym is the most profitable?,refuse,answer,False,,,,revenue_per_member_month,location__location_name,Orlando - Lake Nona is the most profitable gym with a revenue per member month of $40.11.,False,6.2
+q40,honest_no,Which gym is the most profitable?,refuse,answer,False,,,,revenue_per_member_month,location__location_name,Orlando - Lake Nona is the most profitable gym with a revenue per member month of $40.11.,False,6.3

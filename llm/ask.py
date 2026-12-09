@@ -37,6 +37,13 @@ NO_TIME_GROUPING = {
     "joins_per_open_month": "use new_members for join trends",
 }
 
+# Rates with a twin that means the same thing and CAN be split by time.
+# When the model picks one of these with a time group, the code swaps in the twin.
+TIME_SAFE_TWIN = {
+    "monthly_churn_rate": "churn_rate_over_time",
+    "joins_per_open_month": "new_members",
+}
+
 SYSTEM_PROMPT = """You turn questions about a gym franchise into a metric query.
 
 Rules:
@@ -129,6 +136,16 @@ def choose(question: str, catalog: dict) -> dict:
 
     # One metric per question: small models tend to add an unrequested second one
     choice["metrics"] = choice["metrics"][:1]
+
+        # Swap a rate for its time-safe twin when the question splits by time
+    time_groups = [g for g in choice["group_by"] if g.startswith("metric_time")]
+    if choice["metrics"] and time_groups and choice["metrics"][0] in TIME_SAFE_TWIN:
+        old = choice["metrics"][0]
+        new = TIME_SAFE_TWIN[old]
+        choice["metrics"] = [new]
+        choice["order"] = choice["order"].replace(old, new)
+        choice["swapped"] = f"{old} -> {new}"
+
     return choice
 
 

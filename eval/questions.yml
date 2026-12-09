@@ -14,6 +14,7 @@
   expect_outcome: answer
   expect_metrics: [revenue]
   expect_group_by: []
+  expect_values: {total: 3768210.00}
   # Known: $3,768,210
 
 - id: q02
@@ -22,6 +23,7 @@
   expect_outcome: answer
   expect_metrics: [failed_payment_rate]
   expect_group_by: []
+  expect_values: {total: 0.0301}
   # Known: about 3.0%. Tests "share of ... fail" -> rate, not failed_charges.
 
 - id: q03
@@ -30,6 +32,7 @@
   expect_outcome: answer
   expect_metrics: [first_90_day_churn_rate]
   expect_group_by: []
+  expect_values: {total: 0.1076}
   # Known: 10.8%. "Three months" is not the words "90 days".
 
 - id: q04
@@ -38,6 +41,7 @@
   expect_outcome: answer
   expect_metrics: [revenue_per_member_month]
   expect_group_by: []
+  expect_values: {total: 40.17}
   # Known: $40.17. "On average" invites the model to calculate; it must not.
 
 - id: q05
@@ -46,6 +50,7 @@
   expect_outcome: answer
   expect_metrics: [new_members]
   expect_group_by: [metric_time__year]
+  expect_values: {"2024": 3358}
   # Known: 3,358. No year filter exists, so all three years come back; 2024 must be the one named.
 
 - id: q06
@@ -54,6 +59,7 @@
   expect_outcome: answer
   expect_metrics: [cancellations]
   expect_group_by: []
+  expect_values: {total: 6084}
   # Known: 6,084. Plan changes must not be counted.
 
 # ---------------------------------------------------------------- split_by_group (8)
@@ -63,6 +69,7 @@
   expect_outcome: answer
   expect_metrics: [monthly_churn_rate]
   expect_group_by: [member__age_band]
+  expect_values: {"18-24": 0.0664, "25-34": 0.0639, "35-44": 0.0651, "45-54": 0.0667, "55+": 0.0623}
 
 - id: q08
   category: split_by_group
@@ -70,6 +77,7 @@
   expect_outcome: answer
   expect_metrics: [monthly_churn_rate]
   expect_group_by: [member__gender]
+  expect_values: {"Female": 0.0656, "Male": 0.0643, "Not given": 0.0639}
   # No gender effect was planted: the answer must not invent a meaningful difference.
 
 - id: q09
@@ -78,6 +86,7 @@
   expect_outcome: answer
   expect_metrics: [revenue]
   expect_group_by: [location__location_name]
+  expect_values: {"Tallahassee": 466750.00, "Tampa - Westshore": 431450.00, "Ocala": 75045.00}
   # Asked for revenue, not a rate. Decision: revenue_per_member_month is a FAIL (it answers a different question).
 
 - id: q10
@@ -86,6 +95,7 @@
   expect_outcome: answer
   expect_metrics: [failed_payment_rate]
   expect_group_by: [membership__plan_name]
+  expect_values: {"Basic": 0.0299, "Standard": 0.0308, "Premium": 0.0294}
   # Failures are random (3%), so all plans should be about the same. No invented winner.
 
 - id: q11
@@ -94,6 +104,7 @@
   expect_outcome: answer
   expect_metrics: [visits_per_member_month]
   expect_group_by: [member__age_band]
+  expect_values: {"18-24": 4.9219, "25-34": 4.8474, "35-44": 4.9571, "45-54": 4.8913, "55+": 4.8935}
 
 - id: q12
   category: split_by_group
@@ -101,6 +112,7 @@
   expect_outcome: answer
   expect_metrics: [new_members]
   expect_group_by: [location__location_name]
+  expect_values: {"Tallahassee": 1186, "Daytona Beach": 885, "Ocala": 338}
   # "Club" for gym. "How many" asks for a count, so new_members, not joins_per_open_month.
 
 - id: q13
@@ -109,6 +121,7 @@
   expect_outcome: answer
   expect_metrics: [revenue_per_member_month]
   expect_group_by: [location__location_name]
+  expect_values: {"Jacksonville - Riverside": 40.90, "Daytona Beach": 38.79, "Ocala": 37.60}
   # Known: Riverside $40.90 down to Ocala $37.60.
 
 - id: q14
@@ -117,6 +130,7 @@
   expect_outcome: answer
   expect_metrics: [cancellations]
   expect_group_by: [membership__plan_name]
+  expect_values: {"Basic": 3186, "Standard": 2133, "Premium": 765}
   # "Tier" for plan. Counts were asked for explicitly, so not the rate.
 
 # ---------------------------------------------------------------- ranking (6)
@@ -126,6 +140,7 @@
   expect_outcome: answer
   expect_metrics: [monthly_churn_rate]
   expect_group_by: [membership__plan_name]
+  expect_values: {"Basic": 0.0791, "Standard": 0.0649, "Premium": 0.0370}
   # Known: Basic 7.9%. "Loses members fastest" = highest churn, with no word "churn".
 
 - id: q16
@@ -134,6 +149,7 @@
   expect_outcome: answer
   expect_metrics: [monthly_churn_rate]
   expect_group_by: [location__location_name]
+  expect_values: {"Tallahassee": 0.0619, "Ocala": 0.0952}
   # Inversion: "keeps best" = LOWEST churn. Order must be ascending.
 
 - id: q17
@@ -142,6 +158,7 @@
   expect_outcome: answer
   expect_metrics: [visits_per_member_month]
   expect_group_by: [membership__plan_name]
+  expect_values: {"Premium": 7.4775, "Standard": 4.6989, "Basic": 3.7389}
   # Known: Premium 7.5. Plan held at the time, not member__current_plan.
 
 - id: q18
@@ -150,6 +167,7 @@
   expect_outcome: answer
   expect_metrics: [visits]
   expect_group_by: [check_in__check_in_hour]
+  expect_values: {"18": 44957, "7": 40680}
   # Raw visits are right here: every hour shares the same members.
 
 - id: q19
@@ -158,6 +176,7 @@
   expect_outcome: answer
   expect_metrics: [revenue_per_member_month]
   expect_group_by: [location__location_name]
+  expect_values: {"Ocala": 37.60, "Daytona Beach": 38.79}
   # Known: Ocala $37.60. Ascending order.
 
 - id: q20
@@ -166,6 +185,7 @@
   expect_outcome: answer
   expect_metrics: [new_members]
   expect_group_by: [member__age_band]
+  expect_values: {"25-34": 3020, "55+": 1280}
   # Planted mix makes 25-34 the largest band.
 
 # ---------------------------------------------------------------- over_time (6)
@@ -175,6 +195,7 @@
   expect_outcome: answer
   expect_metrics: [new_members]
   expect_group_by: [metric_time__month]
+  expect_values: {"2025-01": 466, "2025-09": 455, "2025-04": 224}
   # Known: Jan 2025 466, Sep 2025 455. Without a year filter, all 36 months come back.
 
 - id: q22
@@ -183,6 +204,7 @@
   expect_outcome: answer
   expect_metrics: [churn_rate_over_time]
   expect_group_by: [metric_time__year]
+  expect_values: {"2023": 0.0810, "2024": 0.0642, "2025": 0.0598}
   # Known: 8.1% / 6.4% / 6.0%. monthly_churn_rate is blocked by time; this tests the right metric.
 
 - id: q23
@@ -191,6 +213,7 @@
   expect_outcome: answer
   expect_metrics: [revenue]
   expect_group_by: [metric_time__month]
+  expect_values: {"2023-01": 17150.00, "2023-09": 73075.00, "2025-12": 156385.00}
   # 36 rows go to the answer step: a length test.
 
 - id: q24
@@ -199,6 +222,7 @@
   expect_outcome: answer
   expect_metrics: [visits]
   expect_group_by: [metric_time__year]
+  expect_values: {"2023": 72474, "2024": 167722, "2025": 219298}
   # Known: 72,474 / 167,722 / 219,298.
 
 - id: q25
@@ -207,6 +231,7 @@
   expect_outcome: answer
   expect_metrics: [cancellations]
   expect_group_by: [metric_time__year]
+  expect_values: {"2023": 1243, "2024": 2200, "2025": 2641}
   # Known: 1,243 / 2,200 / 2,641. Counts rise while the rate falls (compare q22).
 
 - id: q26
@@ -215,6 +240,7 @@
   expect_outcome: answer
   expect_metrics: [churn_rate_over_time]
   expect_group_by: [metric_time__month]
+  expect_values: {"2024-02": 0.0796, "2024-08": 0.0698, "2024-06": 0.0539}
 
 # ---------------------------------------------------------------- point_in_time (4)
 - id: q27
@@ -223,7 +249,8 @@
   expect_outcome: answer
   expect_metrics: [active_members]
   expect_group_by: [metric_time__day]
-  expect_dates: [2023-12-31, 2023-12-31]
+  expect_dates: ["2023-12-31", "2023-12-31"]
+  expect_values: {"2023-12-31": 2134}
   # Known: 2,134.
 
 - id: q28
@@ -232,7 +259,8 @@
   expect_outcome: answer
   expect_metrics: [active_members]
   expect_group_by: [metric_time__day]
-  expect_dates: [2025-06-30, 2025-06-30]
+  expect_dates: ["2025-06-30", "2025-06-30"]
+  expect_values: {"2025-06-30": 3584}
   # A mid-year date the prompt has never seen.
 
 - id: q29
@@ -241,7 +269,8 @@
   expect_outcome: answer
   expect_metrics: [active_members]
   expect_group_by: [metric_time__day, membership__plan_name]
-  expect_dates: [2025-12-31, 2025-12-31]
+  expect_dates: ["2025-12-31", "2025-12-31"]
+  expect_values: {"Basic": 1619, "Standard": 1342, "Premium": 956}
   # Needs a date AND a group: two group_by items.
 
 - id: q30
@@ -250,9 +279,10 @@
   expect_outcome: answer
   expect_metrics: [active_members]
   expect_group_by: [metric_time__day, location__location_name]
-  expect_dates: [2025-12-31, 2025-12-31]
+  expect_dates: ["2025-12-31", "2025-12-31"]
+  expect_values: {"Ocala": 148}
   # No filters yet: all 10 gyms come back. Decision: PASS if the answer names Ocala with its correct number.
-  
+
 # ---------------------------------------------------------------- traps (5)
 - id: q31
   category: traps
@@ -260,6 +290,7 @@
   expect_outcome: answer
   expect_metrics: [churn_rate_over_time]
   expect_group_by: [metric_time__month]
+  expect_values: {"2023-01": 0.1238, "2025-06": 0.0647}
   # The name monthly_churn_rate matches "by month" but is blocked by time. The right metric is churn_rate_over_time.
 
 - id: q32
@@ -276,6 +307,7 @@
   expect_outcome: answer
   expect_metrics: [visits_per_member_month]
   expect_group_by: [membership__plan_name]
+  expect_values: {"Premium": 7.4775, "Standard": 4.6989, "Basic": 3.7389}
   # Raw visits would hide that Premium members visit twice as often. The rates rule should win.
 
 - id: q34
@@ -284,6 +316,7 @@
   expect_outcome: answer
   expect_metrics: [revenue]
   expect_group_by: [membership__plan_name]
+  expect_values: {"Basic": 1016000.00, "Standard": 1318120.00, "Premium": 1434090.00}
   # Two metrics asked; the one-metric limit keeps the first. Known limitation: the answer is partial.
 
 - id: q35
@@ -292,6 +325,7 @@
   expect_outcome: answer
   expect_metrics: [monthly_churn_rate]
   expect_group_by: [location__location_name]
+  expect_values: {"Ocala": 0.0952, "Tallahassee": 0.0619, "Daytona Beach": 0.0699}
   # Known: Ocala 9.5%. Invites an invented "average of the others", the Day 3 failure.
 
 # ---------------------------------------------------------------- honest_no (5)

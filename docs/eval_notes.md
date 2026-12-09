@@ -71,3 +71,7 @@ Added `joins_per_open_month`, then reran the regression questions. Churn, visits
 
 - **Counts asked, rate given = fail.** If a question asks for a total or "how many" (q09 revenue by location, q14 cancellations by tier), a rate answers a different business question. Decided Dec 4.
 - **Filter questions pass if the asked-for item is named with its correct number.** The system can't filter yet, so a question about one gym (q30, Ocala) returns all ten. The answer passes only if it names Ocala and gives Ocala's correct value. Decided Dec 4.
+
+## First full run (Dec9)
+
+ - **32 of 40; outcome 35/40, route 27/34, numbers 29/34) and the five-group table (A to E) from two messages back

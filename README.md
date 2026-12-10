@@ -1,8 +1,8 @@
 # Ironwood Fitness Analytics
 
-An AI-enabled analytics project built from scratch on synthetic membership data for a fictional 10-location gym franchise. Raw data is modeled and tested in dbt, business metrics are defined once in a semantic layer, and an LLM answers plain-English questions using only those metrics. A 40-question eval set will measure how often the answers are right.
+An AI-enabled analytics project built from scratch on synthetic membership data for a fictional 10-location gym franchise. Raw data is modeled and tested in dbt, business metrics are defined once in a semantic layer, and an LLM answers plain-English questions using only those metrics. A 40-question eval set, with answers checked by independent SQL, measures how often it gets them right.
 
-**Status: work in progress.** The data layer, semantic layer and LLM layer are working. The eval set is next.
+**Status: work in progress.** The data layer, semantic layer, LLM layer and eval set are working. Current eval score: 38 of 40 on outcome, route and numbers (answer wording not yet scored).
 
 ## How it fits together
 
@@ -11,7 +11,7 @@ flowchart LR
     A[Python generator] --> B[(DuckDB<br/>7 raw tables)]
     B --> C[dbt staging<br/>7 views]
     C --> D[dbt marts<br/>3 dims, 4 facts]
-    D --> E[Semantic layer<br/>17 metrics]
+    D --> E[Semantic layer<br/>19 metrics]
     E --> F[LLM layer]
     Q[Plain-English question] --> F
     F --> G[Answer + SQL used]
@@ -32,8 +32,8 @@ The LLM never queries tables directly. It can only choose from the defined metri
 | Tests | 53 dbt tests: keys, relationships, allowed values, and three custom tests (two reconciliation checks and a row-count check on the daily member table) | Done |
 | Metric definitions (`docs/metrics.md`) | 11 metrics with formulas, dimensions and checks | Done |
 | Semantic layer | 19 metrics across 6 semantic models in MetricFlow, including the building blocks inside the rates: churn (overall, over time and in the first 90 days), new members and joins per open month, revenue and revenue per member-month, failed payments, visits per member-month and active members, each checked against numbers verified with SQL | Done |
-| LLM question-and-answer layer | Question in, metric chosen, answer and SQL out. Local model (Ollama, qwen2.5-coder 7B) | Working (tested by hand; eval set next) |
-| Eval set | 40 questions with SQL-verified answers and a scoring rubric | Planned |
+| LLM question-and-answer layer | Question in, metric chosen, answer and SQL out. Refuses questions the data can't answer. Local model (Ollama, qwen2.5-coder 7B) | Working |
+| Eval set (`eval/`) | 40 questions in 7 categories, expected answers from independent SQL (`expected.sql`), scored by `run_eval.py` on outcome, route and numbers | 38 of 40 |
 
 ## Example
 
@@ -55,6 +55,8 @@ The model chooses `monthly_churn_rate` by `membership__plan_name` from the metri
 - **One metric per question.** "Revenue and churn by plan" answers only the first part. A comparison like "Are new members more likely to cancel?" gets one number, so the answer can state a conclusion it doesn't show.
 - **Every catalog change can change routes.** Adding or hiding metrics changed the choice for questions that passed before, so the eval set is rerun after every metric change.
 - **Rates with a start-date denominator can't be split by time.** Monthly churn, revenue per member-month and first-90-day churn are blocked from month or year splits in code; churn over time has its own metric.
+- **No filters.** "Active members at Ocala" returns all ten gyms; the answer has to pick Ocala out.
+- **The last month undercounts churn.** December 2025 shows about half the usual churn, because a cancellation is only recorded when a membership month ends. The latest month in any report is incomplete.
 
 ## The planted patterns
 
@@ -117,6 +119,7 @@ cd ..
 ollama pull qwen2.5-coder:7b
 python llm/catalog.py                  # build the metric catalog
 python llm/ask.py "Which plan has the highest churn?"
+python eval/run_eval.py                # score all 40 eval questions (about 5 minutes)
 ```
 
 ## Repo layout
@@ -128,6 +131,7 @@ scripts/        Helper to run SQL files
 ironwood/       dbt project (staging, marts, tests, semantic layer)
 docs/           Data model, rules and metric definitions
 llm/            Metric catalog and the question-and-answer script
+eval/           Eval set: questions, expected answers (SQL) and the scoring script
 ```
 
 ## Tools

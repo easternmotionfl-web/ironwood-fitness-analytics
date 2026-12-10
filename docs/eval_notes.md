@@ -86,9 +86,11 @@ Added `joins_per_open_month`, then reran the regression questions. Churn, visits
 | 2. Time-safe twins | Dec 9 | 35 of 40 | Code swaps a rate for its time-safe twin when a question splits by time (q21, q22, q26) | System |
 | 3. Rubric changes | Dec 9 | 38 of 40 | Accepted `payment__plan_name` for q10 and q34; reworded ambiguous q33 | Test |
 | 4. Last two fixes | Dec 10 | 39 of 40 | q14 dimension description; no-cost-data rule. q14 and q40 fixed; q16 regressed (read "keeps members" as visits) | System |
+| 5. Order direction | Dec 10 | 40 of 40 | "Lower is better" rule for churn and failed payments (system); sort order now scored on ranking questions, using the order the system actually ran (test) | System + Test |
 
  - Of the 6 points gained, 3 came from improving the system and 3 from correcting the test. Both are recorded with their reasons under "Rubric decisions".
  - Run 4, q16 regression: the prompt change shifted the reading of 'keeps its members' from churn to visits. The answer also invented an average ('4.9 at other locations'), the third time this has happened.
+ - Run 4's q16 answer passed Route and Numbers while naming the wrong gym. The order check closes part of that gap. The Answer check (run 6) closes the rest.
 
 
 **What the score covers:** outcome, route and numbers. Answer wording is not scored automatically yet, so a pass can still contain an invented phrase (q35's "average of the others").

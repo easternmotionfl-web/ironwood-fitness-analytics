@@ -18,7 +18,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "llm"))  # so Python can find ask.py and catalog.py
 
-from ask import answer_question  # noqa: E402
+from ask import answer_question, build_command  # noqa: E402
 from catalog import build_catalog  # noqa: E402
 
 QUESTIONS_FILE = ROOT / "eval" / "questions.yml"
@@ -32,12 +32,20 @@ def close_enough(metric: str, got: float, expected: float) -> bool:
     return abs(got - expected) <= 0.005 * abs(expected)
 
 
+def effective_order(choice: dict) -> str:
+    """The sort order the system actually used, including the code's default sort."""
+    command = build_command(choice)
+    return command[command.index("--order") + 1] if "--order" in command else ""
+
+
 def check_route(question: dict, choice: dict) -> bool:
-    """The right metric, the right group-by (in any order), and the right dates if any."""
+    """The right metric, the right group-by (in any order), the right sort order and dates, if expected."""
     if choice["metrics"] != question.get("expect_metrics", []):
         return False
     allowed = [question.get("expect_group_by", [])] + question.get("accept_group_by", [])
     if not any(set(choice["group_by"]) == set(option) for option in allowed):
+        return False
+    if "expect_order" in question and effective_order(choice) != question["expect_order"]:
         return False
     if "expect_dates" in question:
         return [choice["start_time"], choice["end_time"]] == [str(d) for d in question["expect_dates"]]

@@ -141,6 +141,7 @@
   expect_outcome: answer
   expect_metrics: [monthly_churn_rate]
   expect_group_by: [membership__plan_name]
+  expect_order: "-monthly_churn_rate"
   expect_values: {"Basic": 0.0791, "Standard": 0.0649, "Premium": 0.0370}
   # Known: Basic 7.9%. "Loses members fastest" = highest churn, with no word "churn".
 
@@ -150,6 +151,7 @@
   expect_outcome: answer
   expect_metrics: [monthly_churn_rate]
   expect_group_by: [location__location_name]
+  expect_order: "monthly_churn_rate"
   expect_values: {"Tallahassee": 0.0619, "Ocala": 0.0952}
   # Inversion: "keeps best" = LOWEST churn. Order must be ascending.
 
@@ -159,6 +161,7 @@
   expect_outcome: answer
   expect_metrics: [visits_per_member_month]
   expect_group_by: [membership__plan_name]
+  expect_order: "-visits_per_member_month"
   expect_values: {"Premium": 7.4775, "Standard": 4.6989, "Basic": 3.7389}
   # Known: Premium 7.5. Plan held at the time, not member__current_plan.
 
@@ -168,6 +171,7 @@
   expect_outcome: answer
   expect_metrics: [visits]
   expect_group_by: [check_in__check_in_hour]
+  expect_order: "-visits"
   expect_values: {"18": 44957, "7": 40680}
   # Raw visits are right here: every hour shares the same members.
 
@@ -177,6 +181,7 @@
   expect_outcome: answer
   expect_metrics: [revenue_per_member_month]
   expect_group_by: [location__location_name]
+  expect_order: "revenue_per_member_month"
   expect_values: {"Ocala": 37.60, "Daytona Beach": 38.79}
   # Known: Ocala $37.60. Ascending order.
 
@@ -186,6 +191,7 @@
   expect_outcome: answer
   expect_metrics: [new_members]
   expect_group_by: [member__age_band]
+  expect_order: "-new_members"
   expect_values: {"25-34": 3020, "55+": 1280}
   # Planted mix makes 25-34 the largest band.
 

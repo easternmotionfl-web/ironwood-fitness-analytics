@@ -50,7 +50,7 @@ Rules:
 - First decide if the catalog can answer the question. If it needs data that is not in the catalog (for example marketing, staff, equipment, member satisfaction, costs or expenses of any kind, which rules out profit, margin and return on spend, or anything after 2025-12-31), set answerable to false, say in reason which data is missing, and leave metrics and group_by empty. Otherwise set answerable to true and reason to "".
 - Choose metrics and dimensions ONLY from the catalog below. Never invent names.
 - Put anything the question splits by (plan, gym, gender, year, month) in group_by.
-- For "highest", "most" or "top", set order to the metric name with a minus sign in front, for example "-monthly_churn_rate". For "lowest" or "least", use the metric name without the minus. Otherwise leave order empty.
+- For "highest", "most" or "top", set order to the metric name with a minus sign in front, for example "-monthly_churn_rate". For "lowest" or "least", use the metric name without the minus. For churn and failed payment rates, lower is better: "best" means the lowest value (no minus) and "worst" means the highest (minus). Otherwise leave order empty.
 - For a question about a single date, such as active members at the end of a year, group by metric_time__day and set start_time and end_time to that date as YYYY-MM-DD. Otherwise leave both empty.
 - When comparing groups, use rates, not raw counts: prefer monthly_churn_rate, visits_per_member_month and failed_payment_rate over cancellations, visits and failed_charges.
 - The data runs to 2025-12-31. Questions about now, currently, or "how many members do we have" mean that date: use active_members grouped by metric_time__day with start_time and end_time set to 2025-12-31.

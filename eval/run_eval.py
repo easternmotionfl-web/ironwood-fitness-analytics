@@ -76,6 +76,7 @@ def score(question: dict, record: dict) -> dict:
         "note": "; ".join(record.get("problems", [])) or record.get("error", "")[:200],
         "metrics": ",".join(record["choice"]["metrics"]),
         "group_by": ",".join(record["choice"]["group_by"]),
+        "swapped": record["choice"].get("swapped", ""),
         "answer": record.get("answer", record["choice"].get("reason", "")),
     }
     # Route and Numbers only apply to questions that should be answered

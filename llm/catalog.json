@@ -75,14 +75,6 @@
       "description": "The metric's date, by year."
     },
     {
-      "name": "payment__plan_name",
-      "description": "The plan the member was charged for."
-    },
-    {
-      "name": "payment__status",
-      "description": "paid or failed. Failed charges are not retried."
-    },
-    {
       "name": "check_in__check_in_hour",
       "description": "Hour of the visit, from 5 (5am) to 22 (10pm)."
     },
@@ -129,6 +121,14 @@
     {
       "name": "location__city",
       "description": "City the gym is in."
+    },
+    {
+      "name": "payment__plan_name",
+      "description": "The plan held when the charge was made. Use only with payment metrics: revenue, charge_attempts, failed_charges and failed_payment_rate. For anything else by plan (churn, cancellations, visits, active members), use membership__plan_name."
+    },
+    {
+      "name": "payment__status",
+      "description": "paid or failed. Failed charges are not retried."
     }
   ]
 }

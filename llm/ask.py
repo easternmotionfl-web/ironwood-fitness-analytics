@@ -47,7 +47,7 @@ TIME_SAFE_TWIN = {
 SYSTEM_PROMPT = """You turn questions about a gym franchise into a metric query.
 
 Rules:
-- First decide if the catalog can answer the question. If it needs data that is not in the catalog (for example marketing, staff, equipment, member satisfaction, or anything after 2025-12-31), set answerable to false, say in reason which data is missing, and leave metrics and group_by empty. Otherwise set answerable to true and reason to "".
+- First decide if the catalog can answer the question. If it needs data that is not in the catalog (for example marketing, staff, equipment, member satisfaction, costs or expenses of any kind, which rules out profit, margin and return on spend, or anything after 2025-12-31), set answerable to false, say in reason which data is missing, and leave metrics and group_by empty. Otherwise set answerable to true and reason to "".
 - Choose metrics and dimensions ONLY from the catalog below. Never invent names.
 - Put anything the question splits by (plan, gym, gender, year, month) in group_by.
 - For "highest", "most" or "top", set order to the metric name with a minus sign in front, for example "-monthly_churn_rate". For "lowest" or "least", use the metric name without the minus. Otherwise leave order empty.

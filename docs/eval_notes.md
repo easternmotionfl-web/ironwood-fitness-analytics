@@ -85,11 +85,18 @@ Added `joins_per_open_month`, then reran the regression questions. Churn, visits
 | 1. Baseline | Dec 9 | 32 of 40 | Nothing: first full run | — |
 | 2. Time-safe twins | Dec 9 | 35 of 40 | Code swaps a rate for its time-safe twin when a question splits by time (q21, q22, q26) | System |
 | 3. Rubric changes | Dec 9 | 38 of 40 | Accepted `payment__plan_name` for q10 and q34; reworded ambiguous q33 | Test |
+| 4. Last two fixes | Dec 10 | 39 of 40 | q14 dimension description; no-cost-data rule. q14 and q40 fixed; q16 regressed (read "keeps members" as visits) | System |
 
-Of the 6 points gained, 3 came from improving the system and 3 from correcting the test. Both are recorded with their reasons under "Rubric decisions".
+ - Of the 6 points gained, 3 came from improving the system and 3 from correcting the test. Both are recorded with their reasons under "Rubric decisions".
+ - Run 4, q16 regression: the prompt change shifted the reading of 'keeps its members' from churn to visits. The answer also invented an average ('4.9 at other locations'), the third time this has happened.
+
 
 **What the score covers:** outcome, route and numbers. Answer wording is not scored automatically yet, so a pass can still contain an invented phrase (q35's "average of the others").
 
 **Still failing:**
 - **q14:** chose `payment__plan_name` for cancellations, so MetricFlow errored. Two "plan" dimensions confuse the model.
 - **q40:** answered "most profitable" with revenue per member-month, and named Lake Nona, which isn't even the top row. Should have refused: there's no cost data.
+
+## Failure Solutions (Dec 10)
+- **q14:** Updated description in `plan_name` "...Use only with payment metrics: revenue, charge_attempts, failed_charges and failed_payment_rate. For anything else by plan (churn, cancellations, visits, active members), use membership__plan_name."
+- **q40:** Profit, margin and return on spend are not available in the catalog", is the prompt's own wording copied back. It's correct, but it shows the refusal came straight from the rule. The cost question's reason is in the model's own words, and that's the better evidence the rule is understood

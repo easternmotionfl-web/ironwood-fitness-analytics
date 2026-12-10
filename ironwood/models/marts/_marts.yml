@@ -256,7 +256,7 @@ models:
         dimension:
           type: time
       - name: plan_name
-        description: "The plan the member was charged for."
+        description: "The plan held when the charge was made. Use only with payment metrics: revenue, charge_attempts, failed_charges and failed_payment_rate. For anything else by plan (churn, cancellations, visits, active members), use membership__plan_name."
         dimension:
           type: categorical
       - name: status

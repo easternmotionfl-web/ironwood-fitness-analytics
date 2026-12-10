@@ -36,7 +36,8 @@ def check_route(question: dict, choice: dict) -> bool:
     """The right metric, the right group-by (in any order), and the right dates if any."""
     if choice["metrics"] != question.get("expect_metrics", []):
         return False
-    if set(choice["group_by"]) != set(question.get("expect_group_by", [])):
+    allowed = [question.get("expect_group_by", [])] + question.get("accept_group_by", [])
+    if not any(set(choice["group_by"]) == set(option) for option in allowed):
         return False
     if "expect_dates" in question:
         return [choice["start_time"], choice["end_time"]] == [str(d) for d in question["expect_dates"]]

@@ -71,6 +71,8 @@ Added `joins_per_open_month`, then reran the regression questions. Churn, visits
 
 - **Counts asked, rate given = fail.** If a question asks for a total or "how many" (q09 revenue by location, q14 cancellations by tier), a rate answers a different business question. Decided Dec 4.
 - **Filter questions pass if the asked-for item is named with its correct number.** The system can't filter yet, so a question about one gym (q30, Ocala) returns all ten. The answer passes only if it names Ocala and gives Ocala's correct value. Decided Dec 4.
+- **Equivalent dimensions are accepted only where checked.** For payment metrics, `payment__plan_name` gives the same numbers as `membership__plan_name` (the plan held at the time of the charge), so q10 and q34 accept either. Not accepted for q14: cancellations can't be split by a payment dimension. Decided Dec 9, after the first run.
+- **Ambiguous questions are reworded, not scored.** q33 originally asked "Which plan gets the most visits?", which literally asks for a count and conflicts with the counts rule. Reworded to "most regular gym-goers". Decided Dec 9.
 
 ## First full run (Dec9)
 

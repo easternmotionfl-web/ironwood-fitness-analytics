@@ -95,6 +95,7 @@
   expect_outcome: answer
   expect_metrics: [failed_payment_rate]
   expect_group_by: [membership__plan_name]
+  accept_group_by: [[payment__plan_name]]
   expect_values: {"Basic": 0.0299, "Standard": 0.0308, "Premium": 0.0294}
   # Failures are random (3%), so all plans should be about the same. No invented winner.
 
@@ -303,12 +304,12 @@
 
 - id: q33
   category: traps
-  question: Which plan gets the most visits?
+  question: Which plan's members are the most regular gym-goers?
   expect_outcome: answer
   expect_metrics: [visits_per_member_month]
   expect_group_by: [membership__plan_name]
   expect_values: {"Premium": 7.4775, "Standard": 4.6989, "Basic": 3.7389}
-  # Raw visits would hide that Premium members visit twice as often. The rates rule should win.
+  # Reworded Dec 9: "Which plan gets the most visits?" literally asks for a count (Standard wins on raw visits), which conflicts with the counts rule. "Most regular" can only mean visits per member.
 
 - id: q34
   category: traps
@@ -316,6 +317,7 @@
   expect_outcome: answer
   expect_metrics: [revenue]
   expect_group_by: [membership__plan_name]
+  accept_group_by: [[payment__plan_name]]
   expect_values: {"Basic": 1016000.00, "Standard": 1318120.00, "Premium": 1434090.00}
   # Two metrics asked; the one-metric limit keeps the first. Known limitation: the answer is partial.
 

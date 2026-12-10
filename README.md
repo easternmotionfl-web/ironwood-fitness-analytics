@@ -2,7 +2,7 @@
 
 An AI-enabled analytics project built from scratch on synthetic membership data for a fictional 10-location gym franchise. Raw data is modeled and tested in dbt, business metrics are defined once in a semantic layer, and an LLM answers plain-English questions using only those metrics. A 40-question eval set, with answers checked by independent SQL, measures how often it gets them right.
 
-**Status: work in progress.** The data layer, semantic layer, LLM layer and eval set are working. Current eval score: 38 of 40 on outcome, route and numbers (answer wording not yet scored).
+**Status: work in progress.** The data layer, semantic layer, LLM layer and eval set are working. Current eval score: 40 of 40 on outcome, route, sort order and numbers. Answer wording is not scored yet.
 
 ## How it fits together
 
@@ -33,7 +33,7 @@ The LLM never queries tables directly. It can only choose from the defined metri
 | Metric definitions (`docs/metrics.md`) | 11 metrics with formulas, dimensions and checks | Done |
 | Semantic layer | 19 metrics across 6 semantic models in MetricFlow, including the building blocks inside the rates: churn (overall, over time and in the first 90 days), new members and joins per open month, revenue and revenue per member-month, failed payments, visits per member-month and active members, each checked against numbers verified with SQL | Done |
 | LLM question-and-answer layer | Question in, metric chosen, answer and SQL out. Refuses questions the data can't answer. Local model (Ollama, qwen2.5-coder 7B) | Working |
-| Eval set (`eval/`) | 40 questions in 7 categories, expected answers from independent SQL (`expected.sql`), scored by `run_eval.py` on outcome, route and numbers | 38 of 40 |
+| Eval set (`eval/`) | 40 questions in 7 categories, expected answers from independent SQL (`expected.sql`), scored by `run_eval.py` on outcome, route, sort order and numbers | 40 of 40 (answer wording not yet scored) |
 
 ## Example
 

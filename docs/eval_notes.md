@@ -77,3 +77,19 @@ Added `joins_per_open_month`, then reran the regression questions. Churn, visits
 ## First full run (Dec9)
 
  - **32 of 40; outcome 35/40, route 27/34, numbers 29/34) and the five-group table (A to E) from two messages back
+
+ ## Score history
+
+| Run | Date | Score | What changed | Changed |
+|---|---|---|---|---|
+| 1. Baseline | Dec 9 | 32 of 40 | Nothing: first full run | — |
+| 2. Time-safe twins | Dec 9 | 35 of 40 | Code swaps a rate for its time-safe twin when a question splits by time (q21, q22, q26) | System |
+| 3. Rubric changes | Dec 9 | 38 of 40 | Accepted `payment__plan_name` for q10 and q34; reworded ambiguous q33 | Test |
+
+Of the 6 points gained, 3 came from improving the system and 3 from correcting the test. Both are recorded with their reasons under "Rubric decisions".
+
+**What the score covers:** outcome, route and numbers. Answer wording is not scored automatically yet, so a pass can still contain an invented phrase (q35's "average of the others").
+
+**Still failing:**
+- **q14:** chose `payment__plan_name` for cancellations, so MetricFlow errored. Two "plan" dimensions confuse the model.
+- **q40:** answered "most profitable" with revenue per member-month, and named Lake Nona, which isn't even the top row. Should have refused: there's no cost data.

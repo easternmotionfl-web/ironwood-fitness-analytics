@@ -4,11 +4,11 @@ Run from the repo root:
     python eval/run_eval.py              # all 40 questions
     python eval/run_eval.py q01 q15 q36  # only these questions
 
-Scores three checks, writes one row per question to eval/results.csv,
-and prints the score by check and by category.
+Scores four checks (outcome, route, numbers, answer), writes one row per question
+to eval/results.csv, and prints the score by check and by category.
 """
-import re
 import csv
+import re
 import sys
 import time
 from collections import defaultdict
@@ -84,6 +84,7 @@ def check_answer(question: dict, record: dict) -> tuple:
     add summary words the question didn't use, and must name anything the question asked about.
     Returns (passed, note)."""
     answer = record["answer"]
+    answer_numbers = re.sub(r"\b(\d{1,2}):00\b", r"\1", answer)  # "18:00" -> "18"
     asked = question["question"].lower()
     problems = []
 
@@ -91,10 +92,13 @@ def check_answer(question: dict, record: dict) -> tuple:
     for row in record["shown"]:
         for value in row.values():
             allowed |= numbers_in(str(value))
-    for number in sorted(numbers_in(answer) - allowed):
+    for number in sorted(numbers_in(answer_numbers) - allowed):
         problems.append(f"number not in result: {number:g}")
 
+    metric = record["choice"]["metrics"][0]
     for word in SUMMARY_WORDS:
+        if word == "average" and "per_member" in metric:
+            continue  # these metrics ARE an average per member, so the word describes them
         if re.search(rf"\b{word}\b", answer, re.IGNORECASE) and word not in asked:
             problems.append(f"summary word: {word}")
 
@@ -124,7 +128,7 @@ def score(question: dict, record: dict) -> dict:
         "swapped": record["choice"].get("swapped", ""),
         "answer": record.get("answer", record["choice"].get("reason", "")),
     }
-    # Route and Numbers only apply to questions that should be answered
+    # Route, Numbers and Answer only apply to questions that should be answered
     if expected_outcome == "answer":
         result["route_ok"] = check_route(question, record["choice"])
         if record["outcome"] == "answer":

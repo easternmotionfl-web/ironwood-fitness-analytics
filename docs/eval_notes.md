@@ -89,6 +89,7 @@ Added `joins_per_open_month`, then reran the regression questions. Churn, visits
 | 5. Order direction | Dec 10 | 40 of 40 | "Lower is better" rule for churn and failed payments (system); sort order now scored on ranking questions, using the order the system actually ran (test) | System + Test |
 | 6. Answer check on | 37 of 40 | Answer wording now scored (numbers from the result, no invented summary words, asked-for label named). All 3 flags were false alarms: a clock time (q18) and "average" describing a per-member rate (q17, q33) | Test |
 | 7. Answer check refined | 40 of 40 | Clock times read as hours; "average" allowed for per-member metrics only. Cleared run 6's 3 false alarms | Test |
+| 8. Best-first default sort | 40 of 40 | With no order given, lower-is-better metrics (churn, failed payments) sort lowest first. Fixed the held-out "best member retention" question; no eval changes | System |
 
  - Of the 6 points gained, 3 came from improving the system and 3 from correcting the test. Both are recorded with their reasons under "Rubric decisions".
  - Run 4, q16 regression: the prompt change shifted the reading of 'keeps its members' from churn to visits. The answer also invented an average ('4.9 at other locations'), the third time this has happened.

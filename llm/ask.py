@@ -44,6 +44,9 @@ TIME_SAFE_TWIN = {
     "joins_per_open_month": "new_members",
 }
 
+# Metrics where a lower value is better. With no order given, these sort best (lowest) first.
+LOWER_IS_BETTER = {"monthly_churn_rate", "churn_rate_over_time", "first_90_day_churn_rate", "failed_payment_rate"}
+
 SYSTEM_PROMPT = """You turn questions about a gym franchise into a metric query.
 
 Rules:
@@ -193,7 +196,9 @@ def build_command(choice: dict) -> list:
     elif time_groups:
         command += ["--order", time_groups[0]]  # time results always in date order
     elif choice["group_by"]:
-        command += ["--order", "-" + choice["metrics"][0]]  # groups: largest first
+        metric = choice["metrics"][0]
+        best_first = "" if metric in LOWER_IS_BETTER else "-"
+        command += ["--order", best_first + metric]  # groups: best performer first
     if choice["start_time"]:
         command += ["--start-time", choice["start_time"]]
     if choice["end_time"]:

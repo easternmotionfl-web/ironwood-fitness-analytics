@@ -7,6 +7,7 @@ Run from the repo root:
 Scores three checks, writes one row per question to eval/results.csv,
 and prints the score by check and by category.
 """
+import re
 import csv
 import sys
 import time
@@ -69,6 +70,41 @@ def check_numbers(question: dict, record: dict) -> tuple:
     return True, ""
 
 
+SUMMARY_WORDS = ["average", "overall", "total", "typical", "combined", "mean"]
+NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def numbers_in(text: str) -> set:
+    """Every number in a piece of text, as a float: '$1,366,745' -> 1366745.0, '7.9%' -> 7.9."""
+    return {float(n.replace(",", "")) for n in NUMBER.findall(text)}
+
+
+def check_answer(question: dict, record: dict) -> tuple:
+    """The sentence may only use numbers from the result (or the question), must not
+    add summary words the question didn't use, and must name anything the question asked about.
+    Returns (passed, note)."""
+    answer = record["answer"]
+    asked = question["question"].lower()
+    problems = []
+
+    allowed = numbers_in(question["question"])
+    for row in record["shown"]:
+        for value in row.values():
+            allowed |= numbers_in(str(value))
+    for number in sorted(numbers_in(answer) - allowed):
+        problems.append(f"number not in result: {number:g}")
+
+    for word in SUMMARY_WORDS:
+        if re.search(rf"\b{word}\b", answer, re.IGNORECASE) and word not in asked:
+            problems.append(f"summary word: {word}")
+
+    for label in question.get("expect_values", {}):
+        if label != "total" and label.lower() in asked and label.lower() not in answer.lower():
+            problems.append(f"asked-for label missing: {label}")
+
+    return not problems, "; ".join(problems)
+
+
 def score(question: dict, record: dict) -> dict:
     """Score one question. It passes only if every check that applies passes."""
     expected_outcome = question["expect_outcome"]
@@ -81,6 +117,7 @@ def score(question: dict, record: dict) -> dict:
         "outcome_ok": record["outcome"] == expected_outcome,
         "route_ok": "",
         "numbers_ok": "",
+        "answer_ok": "",
         "note": "; ".join(record.get("problems", [])) or record.get("error", "")[:200],
         "metrics": ",".join(record["choice"]["metrics"]),
         "group_by": ",".join(record["choice"]["group_by"]),
@@ -92,10 +129,12 @@ def score(question: dict, record: dict) -> dict:
         result["route_ok"] = check_route(question, record["choice"])
         if record["outcome"] == "answer":
             result["numbers_ok"], number_note = check_numbers(question, record)
-            result["note"] = result["note"] or number_note
+            result["answer_ok"], answer_note = check_answer(question, record)
+            result["note"] = "; ".join(n for n in [result["note"], number_note, answer_note] if n)
         else:
             result["numbers_ok"] = False
-    checks = [result["outcome_ok"], result["route_ok"], result["numbers_ok"]]
+            result["answer_ok"] = False
+    checks = [result["outcome_ok"], result["route_ok"], result["numbers_ok"], result["answer_ok"]]
     result["passed"] = all(c for c in checks if c != "")
     return result
 
@@ -104,7 +143,7 @@ def summarise(results: list) -> None:
     """Print the total, each check, and each category."""
     total = len(results)
     print(f"\nPassed: {sum(r['passed'] for r in results)} of {total}")
-    for check in ["outcome_ok", "route_ok", "numbers_ok"]:
+    for check in ["outcome_ok", "route_ok", "numbers_ok", "answer_ok"]:
         scored = [r for r in results if r[check] != ""]
         print(f"  {check:<11} {sum(r[check] for r in scored)} of {len(scored)}")
     by_category = defaultdict(list)

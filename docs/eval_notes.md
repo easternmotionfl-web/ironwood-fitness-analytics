@@ -87,6 +87,7 @@ Added `joins_per_open_month`, then reran the regression questions. Churn, visits
 | 3. Rubric changes | Dec 9 | 38 of 40 | Accepted `payment__plan_name` for q10 and q34; reworded ambiguous q33 | Test |
 | 4. Last two fixes | Dec 10 | 39 of 40 | q14 dimension description; no-cost-data rule. q14 and q40 fixed; q16 regressed (read "keeps members" as visits) | System |
 | 5. Order direction | Dec 10 | 40 of 40 | "Lower is better" rule for churn and failed payments (system); sort order now scored on ranking questions, using the order the system actually ran (test) | System + Test |
+| 6. Answer check on | 37 of 40 | Answer wording now scored (numbers from the result, no invented summary words, asked-for label named). All 3 flags were false alarms: a clock time (q18) and "average" describing a per-member rate (q17, q33) | Test |
 
  - Of the 6 points gained, 3 came from improving the system and 3 from correcting the test. Both are recorded with their reasons under "Rubric decisions".
  - Run 4, q16 regression: the prompt change shifted the reading of 'keeps its members' from churn to visits. The answer also invented an average ('4.9 at other locations'), the third time this has happened.
@@ -102,3 +103,7 @@ Added `joins_per_open_month`, then reran the regression questions. Churn, visits
 ## Failure Solutions (Dec 10)
 - **q14:** Updated description in `plan_name` "...Use only with payment metrics: revenue, charge_attempts, failed_charges and failed_payment_rate. For anything else by plan (churn, cancellations, visits, active members), use membership__plan_name."
 - **q40:** Profit, margin and return on spend are not available in the catalog", is the prompt's own wording copied back. It's correct, but it shows the refusal came straight from the rule. The cost question's reason is in the model's own words, and that's the better evidence the rule is understood
+
+## New Known Quirks and Held-out Checks (Dec 11)
+- **q16:** Q16 passed yesterday partly by luck of wording. "Keeps its members best" got an explicit order from the model, and "best member retention" didn't.  The route is right, the numbers are in the result, 6.7%, and there are no summary words. This wrong answer passes all four checks, including the new Answer.  No automated check can verify that "Southside is best" is true, because that needs the check to know what "best" means for this metric.
+- **Held-out retention checks:** "Where do members stick around the longest?" passed (Tallahassee 6.2%). "Which gym has the best member retention?" failed: the model left order empty, the default largest-first sort put Ocala on top, and the answer named Southside (6.7%). That wrong answer passes all four automated checks. Fix planned for run 7: sort lower-is-better metrics best first by default.

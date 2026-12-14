@@ -5,8 +5,9 @@ Run from the repo root:
     python eval/run_eval.py q01 q15 q36  # only these questions
 
 Scores four checks (outcome, route, numbers, answer), writes one row per question
-to eval/results.csv, and prints the score by check and by category.
-"""
+to eval/results.csv (or eval/results_bedrock.csv when IRONWOOD_PROVIDER=bedrock),
+and prints the score by check and by category."""
+
 import csv
 import re
 import sys
@@ -19,11 +20,11 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "llm"))  # so Python can find ask.py and catalog.py
 
-from ask import answer_question, build_command  # noqa: E402
+from ask import PROVIDER, answer_question, build_command  # noqa: E402
 from catalog import build_catalog  # noqa: E402
 
 QUESTIONS_FILE = ROOT / "eval" / "questions.yml"
-RESULTS_FILE = ROOT / "eval" / "results.csv"
+RESULTS_FILE = ROOT / "eval" / ("results.csv" if PROVIDER == "ollama" else f"results_{PROVIDER}.csv")
 
 
 def close_enough(metric: str, got: float, expected: float) -> bool:
@@ -92,6 +93,7 @@ def check_answer(question: dict, record: dict) -> tuple:
     for row in record["shown"]:
         for value in row.values():
             allowed |= numbers_in(str(value))
+    allowed |= numbers_in(" ".join(record["choice"]["metrics"]).replace("_", " "))  # e.g. the 90 in first_90_day_churn_rate
     for number in sorted(numbers_in(answer_numbers) - allowed):
         problems.append(f"number not in result: {number:g}")
 
@@ -114,6 +116,7 @@ def score(question: dict, record: dict) -> dict:
     expected_outcome = question["expect_outcome"]
     result = {
         "id": question["id"],
+        "model": record["model"],
         "category": question["category"],
         "question": question["question"],
         "expect_outcome": expected_outcome,

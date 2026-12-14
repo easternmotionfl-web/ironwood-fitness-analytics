@@ -10,6 +10,7 @@ Run from the repo root:  python llm/ask.py "Which plan has the highest churn?"
 """
 import csv
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime
@@ -19,7 +20,13 @@ import ollama
 
 from catalog import build_catalog
 
-MODEL = "qwen2.5-coder:7b"
+# Which model answers: "ollama" (local, the default) or "bedrock" (AWS).
+# Set in the terminal, e.g.:  export IRONWOOD_PROVIDER=bedrock
+PROVIDER = os.environ.get("IRONWOOD_PROVIDER", "ollama")
+OLLAMA_MODEL = "qwen2.5-coder:7b"
+BEDROCK_MODEL = os.environ.get("BEDROCK_MODEL_ID", "amazon.nova-lite-v1:0")
+BEDROCK_REGION = os.environ.get("AWS_REGION", "us-east-2")
+MODEL = BEDROCK_MODEL if PROVIDER == "bedrock" else OLLAMA_MODEL
 
 ROOT = Path(__file__).resolve().parents[1]
 DBT_DIR = ROOT / "ironwood"
@@ -120,19 +127,66 @@ def make_schema(catalog: dict) -> dict:
     }
 
 
+def bedrock_json(system: str, user: str, schema: dict) -> dict:
+    """Ask a Bedrock model for JSON that follows the schema, using a required tool call."""
+    import boto3  # only needed when PROVIDER is bedrock
+    client = boto3.client("bedrock-runtime", region_name=BEDROCK_REGION)
+    response = client.converse(
+        modelId=BEDROCK_MODEL,
+        system=[{"text": system}],
+        messages=[{"role": "user", "content": [{"text": user}]}],
+        inferenceConfig={"temperature": 0},
+        toolConfig={
+            "tools": [{"toolSpec": {
+                "name": "metric_choice",
+                "description": "Return the metric query that answers the question.",
+                "inputSchema": {"json": schema},
+            }}],
+            "toolChoice": {"tool": {"name": "metric_choice"}},
+        },
+    )
+    for block in response["output"]["message"]["content"]:
+        if "toolUse" in block:
+            choice = block["toolUse"]["input"]
+            # Some models leave out empty text fields: missing means "" here
+            for key in ("reason", "order", "start_time", "end_time"):
+                choice.setdefault(key, "")
+            missing = [key for key in schema["required"] if key not in choice]
+            if missing:
+                raise RuntimeError(f"Model choice is missing: {missing}")
+            return choice
+    raise RuntimeError("The model did not return a metric choice.")
+
+
+def bedrock_text(prompt: str) -> str:
+    """Ask a Bedrock model for plain text."""
+    import boto3
+    client = boto3.client("bedrock-runtime", region_name=BEDROCK_REGION)
+    response = client.converse(
+        modelId=BEDROCK_MODEL,
+        messages=[{"role": "user", "content": [{"text": prompt}]}],
+        inferenceConfig={"temperature": 0},
+    )
+    blocks = response["output"]["message"]["content"]
+    return " ".join(block["text"] for block in blocks if "text" in block).strip()
+
+
 def choose(question: str, catalog: dict) -> dict:
     """Ask the model which metrics and dimensions answer the question."""
     prompt = SYSTEM_PROMPT.format(catalog=json.dumps(catalog, indent=2))
-    response = ollama.chat(
-        model=MODEL,
-        messages=[
-            {"role": "system", "content": prompt},
-            {"role": "user", "content": question},
-        ],
-        format=make_schema(catalog),
-        options={"temperature": 0},
-    )
-    choice = json.loads(response["message"]["content"])
+    if PROVIDER == "bedrock":
+        choice = bedrock_json(prompt, question, make_schema(catalog))
+    else:
+        response = ollama.chat(
+            model=OLLAMA_MODEL,
+            messages=[
+                {"role": "system", "content": prompt},
+                {"role": "user", "content": question},
+            ],
+            format=make_schema(catalog),
+            options={"temperature": 0},
+        )
+        choice = json.loads(response["message"]["content"])
     # Small models sometimes repeat a name: keep each one once, in order
     choice["metrics"] = list(dict.fromkeys(choice["metrics"]))
     choice["group_by"] = list(dict.fromkeys(choice["group_by"]))
@@ -140,7 +194,7 @@ def choose(question: str, catalog: dict) -> dict:
     # One metric per question: small models tend to add an unrequested second one
     choice["metrics"] = choice["metrics"][:1]
 
-        # Swap a rate for its time-safe twin when the question splits by time
+    # Swap a rate for its time-safe twin when the question splits by time
     time_groups = [g for g in choice["group_by"] if g.startswith("metric_time")]
     if choice["metrics"] and time_groups and choice["metrics"][0] in TIME_SAFE_TWIN:
         old = choice["metrics"][0]
@@ -264,7 +318,6 @@ def run_query(choice: dict) -> tuple:
     # 2. Run it again with --explain to get the SQL, without running it
     explain = subprocess.run(command + ["--explain"], cwd=DBT_DIR, capture_output=True, text=True)
 
-
     # Keep only the SQL: drop mf's progress messages before it
     lines = explain.stdout.splitlines()
     first = next((i for i, line in enumerate(lines) if line.startswith(("WITH", "SELECT"))), 0)
@@ -275,8 +328,10 @@ def run_query(choice: dict) -> tuple:
 def write_answer(question: str, rows: list) -> str:
     """Ask the model for a short answer, using only the result rows."""
     prompt = ANSWER_PROMPT.format(question=question, rows=json.dumps(rows, indent=2))
+    if PROVIDER == "bedrock":
+        return bedrock_text(prompt).removeprefix("Answer:").strip()
     response = ollama.chat(
-        model=MODEL,
+        model=OLLAMA_MODEL,
         messages=[{"role": "user", "content": prompt}],
         options={"temperature": 0},
     )
@@ -300,7 +355,13 @@ def finish(record: dict, outcome: str) -> dict:
 def answer_question(question: str, catalog: dict | None = None) -> dict:
     """Run the whole pipeline for one question and return the record. Prints nothing."""
     catalog = catalog or build_catalog()
-    choice = choose(question, catalog)
+    try:
+        choice = choose(question, catalog)
+    except RuntimeError as error:
+        empty = {"answerable": True, "reason": "", "metrics": [], "group_by": [], "order": "", "start_time": "", "end_time": ""}
+        record = {"time": datetime.now().isoformat(timespec="seconds"), "model": MODEL,
+                  "question": question, "choice": empty, "error": str(error)}
+        return finish(record, "error")
     record = {
         "time": datetime.now().isoformat(timespec="seconds"),
         "model": MODEL,
@@ -348,6 +409,7 @@ def main() -> None:
             print("  " + " | ".join(str(value) for value in row.values()))
         print("\nAnswer:", record["answer"])
         print("\nSQL used:\n" + record["sql"])
+
 
 if __name__ == "__main__":
     main()

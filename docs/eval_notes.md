@@ -109,3 +109,43 @@ Added `joins_per_open_month`, then reran the regression questions. Churn, visits
 ## New Known Quirks and Held-out Checks (Dec 11)
 - **q16:** Q16 passed yesterday partly by luck of wording. "Keeps its members best" got an explicit order from the model, and "best member retention" didn't.  The route is right, the numbers are in the result, 6.7%, and there are no summary words. This wrong answer passes all four checks, including the new Answer.  No automated check can verify that "Southside is best" is true, because that needs the check to know what "best" means for this metric.
 - **Held-out retention checks:** "Where do members stick around the longest?" passed (Tallahassee 6.2%). "Which gym has the best member retention?" failed: the model left order empty, the default largest-first sort put Ocala on top, and the answer named Southside (6.7%). That wrong answer passes all four automated checks. Fix planned for run 7: sort lower-is-better metrics best first by default.
+
+## Hosted model comparison (Dec 14)
+
+**Goal:** run the same 40 questions on a hosted model and compare it with the local one. Same questions, same rubric, same prompts: no per-model prompt tuning. If a model needs its own prompt to score well, that is the finding.
+
+**Setup**
+- Provider switch in `ask.py`: `IRONWOOD_PROVIDER` (default `ollama`; set to `bedrock` for AWS). Only the two model calls change: choosing the metric and writing the sentence. The validator, MetricFlow, formatting and scoring are identical for both.
+- Bedrock calls use the Converse API. Schema-checked JSON comes from a required tool call (`toolChoice`), the Bedrock equivalent of Ollama's `format=schema`.
+- Region `us-east-2` (the account default), with a default in code and an `AWS_REGION` override. Authentication is a short-term Bedrock API key in the `AWS_BEARER_TOKEN_BEDROCK` terminal variable, never stored in the repo.
+- Results go to `eval/results_bedrock.csv`; the local results stay in `eval/results.csv`.
+- A model error on one question is scored as an `error` outcome, so a run doesn't stop part way.
+
+**Model choice**
+- Planned: Claude Haiku 5.5 on Bedrock. It wasn't available on a free-plan AWS account ("not available for this account").
+- Used instead: **Amazon Nova Lite** (`amazon.nova-lite-v1:0`), Amazon's own model. A test call cost 10 input and 24 output tokens.
+
+**Differences found before the full run (format, not answers)**
+| Difference | Handling |
+|---|---|
+| Nova leaves out empty text fields (`start_time`, `end_time`) even though the schema marks them required | Adapter treats a missing text field as `""`. The decision fields (`answerable`, `metrics`, `group_by`) are still required, and missing ones are an error |
+| Nova starts replies with "Answer:", copied from the prompt examples | Adapter strips a leading "Answer:" |
+
+Neither change alters a prompt. They make the adapter accept the same meaning in a different shape.
+
+**Hand checks on Nova, before the full run**
+- "Which tier loses members fastest?": same route as qwen, Basic 7.9%. Pass.
+- "How many staff work at each gym?": refused. Pass.
+- "How many active members did we have each year?": Nova picked the same wrong route as qwen (active members by year), and `validate()` blocked it. The business rules protect the result whichever model is used.
+
+| | Local: qwen2.5-coder 7B | Hosted: Amazon Nova Lite (Bedrock) |
+|---|---|---|
+| Score (same prompts and rubric) | 40 of 40 | 38 of 40 |
+| Outcome / Route / Numbers / Answer | 40 / 34 / 34 / 34 | 40 / 32 / 33 / 34 |
+| Refusals | 5 of 5 | 5 of 5 |
+| Seconds per question | about 6 to 7 (refusals about 1.8) | about 4 to 6 (refusals about 0.9) |
+| Cost per 40-question run | Free | About $0.01 (about 130K input and 5K output tokens, at Nova Lite list price) |
+
+Nova scored 36 on its first run. Two shared rubric fixes (numbers in a metric's name; an equivalent plan dimension for q29) raised it to 38 and left qwen at 40.
+Nova's 2 remaining failures: q01 split a total by year; q16 sorted "keeps members best" highest-first and swapped two labels.
+Lesson: the code guards carried over to a new model, but prompt rules did not always. An explicit wrong sort order bypasses the best-first default.

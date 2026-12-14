@@ -278,6 +278,7 @@
   expect_group_by: [metric_time__day, membership__plan_name]
   expect_dates: ["2025-12-31", "2025-12-31"]
   expect_values: {"Basic": 1619, "Standard": 1342, "Premium": 956}
+  accept_group_by: [[member_day__plan_name], [metric_time__day, member_day__plan_name]]
   # Needs a date AND a group: two group_by items.
 
 - id: q30

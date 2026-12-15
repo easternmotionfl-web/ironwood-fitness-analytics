@@ -1,0 +1,35 @@
+name: dbt build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install packages
+        run: pip install -r requirements.txt
+
+      - name: Generate the raw data
+        run: |
+          mkdir -p data
+          python generator/generate.py
+
+      - name: Build every model and run every test
+        working-directory: ironwood
+        run: dbt build --profiles-dir .
+
+      - name: Check the semantic layer
+        working-directory: ironwood
+        run: mf validate-configs

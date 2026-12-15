@@ -1,5 +1,9 @@
 # Ironwood Fitness Analytics
 
+[![dbt build](https://github.com/easternmotionfl-web/ironwood-fitness-analytics/actions/workflows/dbt.yml/badge.svg)](https://github.com/easternmotionfl-web/ironwood-fitness-analytics/actions/workflows/dbt.yml)
+
+**[Browse the dbt docs and lineage graph](https://easternmotionfl-web.github.io/ironwood-fitness-analytics/dbt/)**
+
 An AI-enabled analytics project built from scratch on synthetic membership data for a fictional 10-location gym franchise. Raw data is modeled and tested in dbt, business metrics are defined once in a semantic layer, and an LLM answers plain-English questions using only those metrics. A 40-question eval set, with answers checked by independent SQL, measures how often it gets them right.
 
 **Status: work in progress.** The data layer, semantic layer, LLM layer and eval set are working. Eval score: 40 of 40 on the local model and 38 of 40 on a hosted model (Amazon Nova Lite), scored on outcome, route, sort order, numbers and answer wording.

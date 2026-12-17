@@ -1,6 +1,41 @@
 # Build log
+## Week 6
 
-## Week 5
+**What I did**
+- Eval checks: added a sort-order check (`expect_order`) and an answer-wording check (no numbers that aren't in the result, no invented summaries, asked-for item named). Every change logged as System or Test.
+- Code fixes: lower-is-better rule for churn and failed payments, and a best-first default sort in `build_command`. Local model at 40/40 across runs 5-8.
+- Held-out questions: tested three questions outside the eval set. "Which gym has the best member retention?" passed every check but named the wrong gym (sorted worst-first). The best-first sort fixed it.
+- Hosted model: added Amazon Bedrock (Nova Lite) as a second provider through the Converse API, with a forced tool call for the JSON. 36/40 on its first run, 38/40 after two scoring fixes applied to both models. About $0.01 per 40-question run; about 96% of tokens are input.
+- CI: GitHub Actions runs `dbt build` and `mf validate-configs` on every push. First run green: PASS=68 (15 models, 53 tests).
+- Published the dbt docs and lineage graph on GitHub Pages.
+- README: Evaluation section (score history, model comparison, what the score doesn't cover); finished `metrics.md`; repo description, topics and website link; LinkedIn project update; recorded a demo video (answered, refused, blocked).
+
+**What broke or confused me**
+- Pasting Python straight into zsh. Fixed with a heredoc.
+- Bedrock setup: NoRegionError (set the region in code); Claude Haiku wasn't available on the free plan, so I switched to Nova Lite; Nova left out empty fields and started answers with "Answer:".
+- The answer-wording check dropped the score from 40 to 37 with three false alarms ("18:00" read as a number, "average" in correct answers). The test was wrong, not the system.
+- A scorer line placed after the check it was meant to feed did nothing.
+- GitHub Pages returned a 404 at the site root until I added a redirect.
+- A Node 20 deprecation warning in CI. Fixed by bumping the action versions.
+
+**What I learned**
+- Rules written within the code carry over to a model (ex. quen2.5-coder 7B and AWS Nova Lite) but the prompt rules don't always carry over.
+- Similar to catalog changes, every metric description change is a prompt change, rerun the full eval (or for all affected steps) after every change.
+- Passing every check isn't the same as a successful or a correct answer, review all changes and eval runs for regression and other possible breaks or changes.
+- Label every change as a system or test, if not you might confuse real progress from a moved goalpost.
+
+**Hours spent this week:** __
+
+**Final scores**
+- Local (qwen2.5-coder 7B): 40/40
+- Hosted (Amazon Nova Lite on Bedrock): 38/40 (36/40 untuned)
+
+**Notes / carry forward**
+- Optional: a larger held-out set (~10 questions); a third model.
+- Week 7: n8n setup and the PRD outline.
+
+
+## Week 5 (Dec 5 - Dec 9)
 
 **What I did**
 - New metrics in the semantic layer, each checked against SQL:

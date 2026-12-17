@@ -1,6 +1,6 @@
 # Ironwood Fitness: metric definitions
 
-These are the business metrics the semantic layer will define and the LLM will answer questions with. Every metric reads from a mart model, never from staging or raw.
+These are the business metrics the semantic layer defines and the LLM answers questions with. Every metric reads from a mart model, never from staging or raw.
 
 **Conventions**
 - Data window: Jan 1, 2023 to Dec 31, 2025 (`window_start_date` and `as_of_date` in `dbt_project.yml`).
@@ -52,10 +52,10 @@ These are the business metrics the semantic layer will define and the LLM will a
 
 ### First-90-day churn rate
 - **Definition:** cancellations within 90 days of joining, per member-month spent in the first 90 days.
-- **Formula:** as in check 7 in `checks/02_patterns.sql`, using `is_cancelled_first_90_days` from `fct_memberships`.
-- **Check:** 10.8% a month, against 4.9% after 90 days.
+- **Formula:** `first_90_cancellations` / `first_90_member_months`, as the ratio metric `first_90_day_churn_rate`. Each membership row counts only the days between the member's join date and join date + 89 (`first_90_member_days` in `fct_memberships`), so a plan change inside the first 90 days isn't counted twice.
+- **Dimensions:** location, plan, age, gender.
+- **Check:** 10.8% a month overall, against 4.9% after 90 days. By plan: Basic 12.4%, Standard 10.8%, Premium 5.9%.
 - **Example question:** Are new members more likely to cancel?
-- **first_90_day_churn_rate: 10.8% overall; Basic 12.4%, Standard 10.8%, Premium 5.9%. Add one line on the overlap rule.
 
 ## Revenue
 
@@ -73,7 +73,8 @@ These are the business metrics the semantic layer will define and the LLM will a
 - **Dimensions:** location, plan.
 - **Example question:** Which gym earns the most per member?
 - **Watch out:** combines two fact tables, so both must be filtered to the same period and group.
-- **revenue_per_member_month: Basic $25.23, Standard $40.08, Premium $69.45, overall $40.17. Add the 30-day note.
+- **Check:** Basic $25.23, Standard $40.08, Premium $69.45, overall $40.17.
+- **Note:** a member-month is 30 member-days, so this is revenue per 30 days of membership, not per calendar month.
 
 ### Failed payment rate
 - **Definition:** share of charge attempts that failed.
@@ -97,6 +98,6 @@ These are the business metrics the semantic layer will define and the LLM will a
 - **Dimensions:** hour, location.
 - **Example question:** When is the gym busiest?
 
-## Open questions for the semantic layer
-- Monthly rates use member_months_by_day and churn_rate_over_time.
-- Active members needs a single day, usually the as-of date
+## Design decisions
+- **Churn over time** uses `churn_rate_over_time`, built on daily member-months, so each member-day counts in the month it happened. `monthly_churn_rate` is blocked from month or year splits.
+- **Active members** needs a single day, usually the as-of date (Dec 31, 2025).

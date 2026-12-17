@@ -6,7 +6,7 @@
 
 An AI-enabled analytics project built from scratch on synthetic membership data for a fictional 10-location gym franchise. Raw data is modeled and tested in dbt, business metrics are defined once in a semantic layer, and an LLM answers plain-English questions using only those metrics. A 40-question eval set, with answers checked by independent SQL, measures how often it gets them right.
 
-**Status: work in progress.** The data layer, semantic layer, LLM layer and eval set are working. Eval score: 40 of 40 on the local model and 38 of 40 on a hosted model (Amazon Nova Lite), scored on outcome, route, sort order, numbers and answer wording.
+**Status: work in progress.** The data layer, semantic layer, LLM layer and eval set are working. Eval score: 40/40 on a local model and 38/40 on a hosted model it was never tuned on. [See how it's measured](#evaluation).
 
 ## How it fits together
 
@@ -53,6 +53,52 @@ Answer: Basic has the highest churn at 7.9%, compared with 6.5% for Standard and
 ```
 
 The model chooses `monthly_churn_rate` by `membership__plan_name` from the metric catalog. MetricFlow writes and runs the SQL, and the answer only uses numbers from the result. Every fix during testing took a decision away from the model: sorting (including best-first for lower-is-better metrics), number formatting, duplicate checks and swapping a rate for its time-safe twin happen in Python.
+
+## Evaluation
+
+**The problem:** an LLM that answers business questions can be wrong in ways that look right: the wrong metric, the wrong sort order, or a number it made up. A gym owner can't check the SQL, so the system has to be measured before anyone trusts it.
+
+**How it's measured:** 40 test questions in 7 categories (single numbers, splits by group, rankings, trends, point-in-time counts, trap questions and questions the data can't answer). Expected answers come from independent SQL against the dbt marts, not through the semantic layer. Scoring is rule-based Python, not an LLM judge. A question passes only if all four checks pass:
+
+| Check | What it tests |
+|---|---|
+| Outcome | Answered, refused or blocked, as expected |
+| Route | Right metric, dimensions, sort order and dates |
+| Numbers | Values match the expected answer (rates ±0.001, counts and money ±0.5%) |
+| Answer wording | No numbers that aren't in the result, no invented summaries, the asked-for item named |
+
+**Results**
+
+| Model | Where it runs | Score | Time per question | Cost per 40-question run |
+|---|---|---|---|---|
+| qwen2.5-coder 7B | Local (Ollama) | 40/40 | about 6-7 s | Free |
+| Amazon Nova Lite | AWS Bedrock | 38/40 (36/40 on its first run) | about 4-6 s | about $0.01 |
+
+The local model was tuned against these questions; Nova Lite never was, so its score is the fairer estimate of how the system handles a new model. About 96% of Bedrock tokens are input (the system prompt and metric catalog), so prompt caching would be the first cost fix at scale.
+
+**Score history (local model)**
+
+| Run | Score | What changed | Type |
+|---|---|---|---|
+| 1 | 32 | Baseline | — |
+| 2 | 35 | Rates split by time swapped to a time-safe twin metric | System |
+| 3 | 38 | Equivalent dimension accepted; one ambiguous question reworded | Test |
+| 4 | 39 | Two route fixes; one ranking question regressed | System |
+| 5 | 40 | Retention wording and a lower-is-better rule; sort-order check added | System + Test |
+| 6 | 37 | Answer-wording check added; 3 false alarms | Test |
+| 7 | 40 | Answer check refined | Test |
+| 8 | 40 | Best-first default sort in code | System |
+
+About half the gain came from fixing the system and half from fixing the test itself. Every change is labelled so the two aren't confused.
+
+**What I learned**
+- Decisions moved into code (sorting, formatting, one metric per question, blocking invalid splits) carried over to the new model. Prompt rules didn't always.
+- Every edit to a metric description is effectively a prompt change: it can move routes, so the eval reruns after catalog changes.
+- A held-out question ("Which gym has the best member retention?") came back wrong while passing every check. It sorted worst-first. That led to the best-first default sort and showed what rule-based checks can't see.
+
+**What the score doesn't cover:** 40/40 is on the tuning set, and the held-out set is only three questions. It is one run per model at temperature 0, on synthetic data. Claims like "X is best" are only checked through sort order. See [Known limitations](#known-limitations).
+
+**Further reading:** [eval notes](docs/eval_notes.md) · [metric definitions](docs/metrics.md) · [dbt docs site](https://easternmotionfl-web.github.io/ironwood-fitness-analytics/dbt/)
 
 ## Known limitations
 
@@ -137,12 +183,13 @@ generator/      Python data generator
 checks/         SQL checks on the raw data
 scripts/        Helper to run SQL files
 ironwood/       dbt project (staging, marts, tests, semantic layer)
-docs/           Data model, rules and metric definitions
+docs/           Data model, metric definitions, eval notes, published dbt docs
 llm/            Metric catalog and the question-and-answer script
 eval/           Eval set: questions, expected answers (SQL) and the scoring script
+.github/        CI: dbt build and tests on every push
 
 ```
 
 ## Tools
 
-Python, NumPy, pandas, DuckDB, dbt Core, Git, MetricFlow, Ollama (qwen2.5-coder:7b), Amazon Bedrock (Nova Lite, Converse API).
+Python, NumPy, pandas, DuckDB, dbt Core, Git, GitHub Actions, MetricFlow, Ollama (qwen2.5-coder:7b), Amazon Bedrock (Nova Lite, Converse API).

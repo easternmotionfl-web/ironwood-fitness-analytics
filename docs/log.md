@@ -1,5 +1,5 @@
 # Build log
-## Week 6
+## Week 6 (Dec 10 - Dec 17)
 
 **What I did**
 - Eval checks: added a sort-order check (`expect_order`) and an answer-wording check (no numbers that aren't in the result, no invented summaries, asked-for item named). Every change logged as System or Test.

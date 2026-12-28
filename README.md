@@ -38,6 +38,7 @@ The LLM never queries tables directly. It can only choose from the defined metri
 | Semantic layer | 19 metrics across 6 semantic models in MetricFlow, including the building blocks inside the rates: churn (overall, over time and in the first 90 days), new members and joins per open month, revenue and revenue per member-month, failed payments, visits per member-month and active members, each checked against numbers verified with SQL | Done |
 | LLM question-and-answer layer | Question in, metric chosen, answer and SQL out. Refuses questions the data can't answer. Runs on a local model (Ollama, qwen2.5-coder 7B) or Amazon Nova Lite on Bedrock, switched with one setting | Working |
 | Eval set (`eval/`) | 40 questions in 7 categories, expected answers from independent SQL (`expected.sql`), scored by `run_eval.py` on outcome, route, sort order, numbers and answer wording | Local 40 of 40; hosted 38 of 40 |
+| n8n workflow (`n8n/`) | First workflow: a question goes to the local model through Ollama, and each question and answer is logged to an n8n data table. Runs n8n in Docker. Connecting it to `ask.py` with a human review step is planned | Started |
 
 ## Example
 
@@ -186,10 +187,10 @@ ironwood/       dbt project (staging, marts, tests, semantic layer)
 docs/           Data model, metric definitions, eval notes, published dbt docs
 llm/            Metric catalog and the question-and-answer script
 eval/           Eval set: questions, expected answers (SQL) and the scoring script
+n8n/            n8n workflow exports (no credentials)
 .github/        CI: dbt build and tests on every push
-
 ```
 
 ## Tools
 
-Python, NumPy, pandas, DuckDB, dbt Core, Git, GitHub Actions, MetricFlow, Ollama (qwen2.5-coder:7b), Amazon Bedrock (Nova Lite, Converse API).
+Python, NumPy, pandas, DuckDB, dbt Core, Git, GitHub Actions, MetricFlow, Ollama (qwen2.5-coder:7b), Amazon Bedrock (Nova Lite, Converse API), n8n, Docker.
